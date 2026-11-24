@@ -1,9 +1,15 @@
-# baixem o bun e executem bun dev no terminal pra rodar o front
+# Setup
 
-- [ ] implementar o frontend
+Consulte o [guia de como executar o projeto](docs/como-executar.md).
 
-- [ ] integrar frontend e backend
+- Baixar bun ou node
 
-- [ ] implementar os controllers/API necessários
+# Precisamos...
 
-- [ ] finalizar os fluxos de autenticação e acesso
+- [ ] ...implementar o frontend
+
+- [ ] ...integrar frontend e backend
+
+- [ ] ...implementar os controllers/API necessários
+
+- [x] ...finalizar os fluxos de autenticação e acesso
