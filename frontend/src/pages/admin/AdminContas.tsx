@@ -1,12 +1,5 @@
 import { useEffect, useState } from "react";
 import { obterMensagemDeErro, requisicaoApi } from "../../api";
-import {
-  estiloBotao,
-  estiloCabecalho,
-  estiloCelula,
-  estiloErro,
-  estiloTabela,
-} from "./estilos";
 
 type PropriedadesAdminContas = {
   contadorAlteracoesConsultas: number;
@@ -107,30 +100,30 @@ export default function AdminContas({
   }
 
   return (
-    <section style={{ marginTop: "2rem" }}>
+    <section className="secao">
       <h2>Contas</h2>
       <p>{contas.length} conta(s) gerada(s) automaticamente.</p>
 
-      {erro && <p style={estiloErro}>{erro}</p>}
+      {erro && <p className="alerta alerta--erro">{erro}</p>}
 
       {carregando ? (
         <p>Carregando...</p>
       ) : contas.length === 0 ? (
         <p>Nenhuma conta cadastrada.</p>
       ) : (
-        <table style={estiloTabela}>
+        <table className="tabela">
           <thead>
-            <tr style={estiloCabecalho}>
-              <th style={estiloCelula}>Consulta</th>
-              <th style={estiloCelula}>Valor</th>
-              <th style={estiloCelula}>Situação</th>
-              <th style={estiloCelula}>Ações</th>
+            <tr>
+              <th>Consulta</th>
+              <th>Valor</th>
+              <th>Situação</th>
+              <th>Ações</th>
             </tr>
           </thead>
           <tbody>
             {contas.map((conta) => (
               <tr key={conta.id}>
-                <td style={estiloCelula}>
+                <td>
                   {descreverConsulta(
                     consultas.find(
                       (consulta) => consulta.id === conta.consultaId,
@@ -138,21 +131,21 @@ export default function AdminContas({
                     conta.consultaId ?? conta.id,
                   )}
                 </td>
-                <td style={estiloCelula}>
+                <td>
                   {formatarValorEmReais(conta.valor)}
                 </td>
-                <td style={estiloCelula}>{conta.paga ? "Paga" : "Pendente"}</td>
-                <td style={estiloCelula}>
+                <td>{conta.paga ? "Paga" : "Pendente"}</td>
+                <td>
                   {!conta.paga && (
                     <button
-                      style={estiloBotao}
+                      className="botao"
                       onClick={() => marcarContaComoPaga(conta.id)}
                     >
                       Marcar como paga
                     </button>
                   )}
                   <button
-                    style={estiloBotao}
+                    className="botao"
                     onClick={() => excluirConta(conta.id)}
                   >
                     Excluir

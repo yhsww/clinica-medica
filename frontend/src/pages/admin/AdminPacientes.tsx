@@ -2,14 +2,6 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { obterMensagemDeErro, requisicaoApi } from "../../api";
 import { useOpcoesApi } from "../../hooks/useOpcoesApi";
-import {
-  estiloBotao,
-  estiloCabecalho,
-  estiloCelula,
-  estiloEntrada,
-  estiloErro,
-  estiloTabela,
-} from "./estilos";
 
 type Paciente = {
   id: number;
@@ -113,16 +105,16 @@ export default function AdminPacientes() {
   }
 
   return (
-    <section style={{ marginTop: "2rem" }}>
+    <section className="secao">
       <h2>Pacientes cadastrados ({pacientes.length})</h2>
 
-      {erro && <p style={estiloErro}>{erro}</p>}
+      {erro && <p className="alerta alerta--erro">{erro}</p>}
 
       {formularioPaciente.id != null && (
-        <form onSubmit={salvarPaciente} style={{ marginBottom: "1rem" }}>
+        <form onSubmit={salvarPaciente} className="formulario">
           <input
             aria-label="Nome do paciente"
-            style={estiloEntrada}
+            className="campo campo--bloco"
             placeholder="Nome"
             value={formularioPaciente.nome}
             onChange={(evento) =>
@@ -134,7 +126,7 @@ export default function AdminPacientes() {
           />
           <input
             aria-label="E-mail do paciente"
-            style={estiloEntrada}
+            className="campo campo--bloco"
             placeholder="E-mail"
             type="email"
             value={formularioPaciente.email}
@@ -147,7 +139,7 @@ export default function AdminPacientes() {
           />
           <input
             aria-label="Idade do paciente"
-            style={estiloEntrada}
+            className="campo campo--bloco"
             placeholder="Idade"
             type="number"
             min="1"
@@ -161,7 +153,7 @@ export default function AdminPacientes() {
           />
           <select
             aria-label="Plano de saúde do paciente"
-            style={estiloEntrada}
+            className="campo campo--bloco"
             value={formularioPaciente.planoSaude}
             onChange={(evento) =>
               definirFormularioPaciente({
@@ -177,12 +169,12 @@ export default function AdminPacientes() {
               </option>
             ))}
           </select>
-          <button type="submit" style={estiloBotao}>
+          <button type="submit" className="botao botao--abaixo">
             Salvar alterações
           </button>
           <button
             type="button"
-            style={estiloBotao}
+            className="botao botao--abaixo"
             onClick={() => definirFormularioPaciente(formularioPacienteVazio)}
           >
             Cancelar
@@ -195,26 +187,26 @@ export default function AdminPacientes() {
       ) : pacientes.length === 0 ? (
         <p>Nenhum paciente cadastrado.</p>
       ) : (
-        <table style={estiloTabela}>
+        <table className="tabela">
           <thead>
-            <tr style={estiloCabecalho}>
-              <th style={estiloCelula}>Nome</th>
-              <th style={estiloCelula}>E-mail</th>
-              <th style={estiloCelula}>Idade</th>
-              <th style={estiloCelula}>Plano de saúde</th>
-              <th style={estiloCelula}>Ações</th>
+            <tr>
+              <th>Nome</th>
+              <th>E-mail</th>
+              <th>Idade</th>
+              <th>Plano de saúde</th>
+              <th>Ações</th>
             </tr>
           </thead>
           <tbody>
             {pacientes.map((paciente) => (
               <tr key={paciente.id}>
-                <td style={estiloCelula}>{paciente.nome}</td>
-                <td style={estiloCelula}>{paciente.email}</td>
-                <td style={estiloCelula}>{paciente.idade ?? "-"}</td>
-                <td style={estiloCelula}>{paciente.planoSaude ?? "-"}</td>
-                <td style={estiloCelula}>
+                <td>{paciente.nome}</td>
+                <td>{paciente.email}</td>
+                <td>{paciente.idade ?? "-"}</td>
+                <td>{paciente.planoSaude ?? "-"}</td>
+                <td>
                   <button
-                    style={estiloBotao}
+                    className="botao"
                     onClick={() =>
                       definirFormularioPaciente({
                         id: paciente.id,
@@ -232,7 +224,7 @@ export default function AdminPacientes() {
                     Editar
                   </button>
                   <button
-                    style={estiloBotao}
+                    className="botao"
                     onClick={() => excluirPaciente(paciente.id)}
                   >
                     Excluir

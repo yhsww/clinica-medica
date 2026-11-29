@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { URL_BASE_API, obterMensagemDeErro } from "../api";
+import { ErroApi, login } from "../api";
 import type { Usuario } from "../types";
 
 type PropriedadesTelaLogin = {
@@ -59,24 +59,7 @@ export default function TelaLogin({
 
     definirCarregando(true);
     try {
-      const resposta = await fetch(`${URL_BASE_API}/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, senha }),
-      });
-
-      if (!resposta.ok) {
-        definirMensagemDeFeedback({
-          texto: await obterMensagemDeErro(
-            resposta,
-            "E-mail ou senha incorretos.",
-          ),
-          tipo: "erro",
-        });
-        return;
-      }
-
-      const dadosDaResposta = await resposta.json();
+      const dadosDaResposta = await login(email, senha);
       if (!dadosDaResposta.token) {
         throw new Error("Token não recebido.");
       }
@@ -88,9 +71,12 @@ export default function TelaLogin({
         papel: dadosDaResposta.papel.toLowerCase() as Usuario["papel"],
       };
       aoEntrar(usuario, dadosDaResposta.token);
-    } catch {
+    } catch (erro) {
       definirMensagemDeFeedback({
-        texto: "Erro ao fazer login. Tente novamente.",
+        texto:
+          erro instanceof ErroApi
+            ? erro.message
+            : "Erro ao fazer login. Tente novamente.",
         tipo: "erro",
       });
     } finally {
@@ -99,21 +85,21 @@ export default function TelaLogin({
   }
 
   return (
-    <main>
+    <main className="pagina">
       <h1>Login</h1>
 
       {mensagemDeFeedback.texto && (
         <div
           role="alert"
           aria-live="assertive"
-          style={{ color: "red", marginBottom: "1rem" }}
+          className={`alerta ${mensagemDeFeedback.tipo === "erro" ? "alerta--erro" : "alerta--sucesso"}`}
         >
           {mensagemDeFeedback.texto}
         </div>
       )}
 
       <form onSubmit={aoEnviarLogin} noValidate>
-        <div style={{ marginBottom: "1rem" }}>
+        <div className="formulario">
           <label htmlFor="email">E-mail</label>
           <br />
           <input
@@ -124,14 +110,14 @@ export default function TelaLogin({
             onChange={(evento) => definirEmail(evento.target.value)}
             required
             aria-invalid={!!errosDeValidacao.email}
-            style={{ width: "100%", padding: "0.5rem", marginTop: "0.25rem" }}
+            className="campo campo--bloco"
           />
           {errosDeValidacao.email && (
-            <span style={{ color: "red" }}>{errosDeValidacao.email}</span>
+            <span className="texto-erro">{errosDeValidacao.email}</span>
           )}
         </div>
 
-        <div style={{ marginBottom: "1rem" }}>
+        <div className="formulario">
           <label htmlFor="password">Senha</label>
           <br />
           <input
@@ -142,17 +128,17 @@ export default function TelaLogin({
             onChange={(evento) => definirSenha(evento.target.value)}
             required
             aria-invalid={!!errosDeValidacao.senha}
-            style={{ width: "100%", padding: "0.5rem", marginTop: "0.25rem" }}
+            className="campo campo--bloco"
           />
           {errosDeValidacao.senha && (
-            <span style={{ color: "red" }}>{errosDeValidacao.senha}</span>
+            <span className="texto-erro">{errosDeValidacao.senha}</span>
           )}
         </div>
 
         <button
           type="submit"
           disabled={carregando}
-          style={{ padding: "0.5rem 1rem", cursor: "pointer" }}
+          className="botao botao--abaixo"
         >
           {carregando ? "Entrando..." : "Entrar"}
         </button>
@@ -161,7 +147,7 @@ export default function TelaLogin({
       <button
         type="button"
         onClick={aoCadastrarSe}
-        style={{ marginTop: "1rem", padding: "0.5rem 1rem", cursor: "pointer" }}
+        className="botao botao--topo"
       >
         Cadastrar-se
       </button>

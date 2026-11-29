@@ -10,5 +10,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface AvaliacaoRepository extends JpaRepository<Avaliacao, Long> {
     Optional<Avaliacao> findByConsulta(Consulta consulta);
 
+    Optional<Avaliacao> findByConsultaIdAndPacienteId(
+        Long consultaId,
+        Long pacienteId
+    );
+
     List<Avaliacao> findByMedicoOrderByDataHoraDescIdDesc(Medico medico);
 }

@@ -1,10 +1,10 @@
 import { useState } from "react";
 import type { Usuario } from "../types";
 import AdminConsultas from "./admin/AdminConsultas";
+import AdminListaDeEspera from "./admin/AdminListaDeEspera";
 import AdminContas from "./admin/AdminContas";
 import AdminMedicos from "./admin/AdminMedicos";
 import AdminPacientes from "./admin/AdminPacientes";
-import { estiloBotao } from "./admin/estilos";
 
 type PropriedadesTelaAdmin = {
   usuario: Usuario;
@@ -16,20 +16,18 @@ export default function TelaAdmin({ usuario, aoSair }: PropriedadesTelaAdmin) {
     useState(0);
 
   return (
-    <main style={{ padding: "2rem", fontFamily: "Arial, sans-serif" }}>
+    <main className="pagina">
       <h1>Home - Admin</h1>
       <p>
         Bem-vindo, <strong>{usuario.nome}</strong> ({usuario.papel})
       </p>
-      <button
-        onClick={aoSair}
-        style={{ ...estiloBotao, marginBottom: "1.5rem" }}
-      >
+      <button onClick={aoSair} className="botao botao--abaixo">
         Sair
       </button>
 
       <AdminMedicos />
       <AdminPacientes />
+      <AdminListaDeEspera />
       <AdminConsultas
         aoAlterar={() =>
           definirContadorAlteracoesConsultas((valorAtual) => valorAtual + 1)

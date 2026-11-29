@@ -1,14 +1,6 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { obterMensagemDeErro, requisicaoApi } from "../../api";
-import {
-  estiloBotao,
-  estiloCabecalho,
-  estiloCelula,
-  estiloEntrada,
-  estiloErro,
-  estiloTabela,
-} from "./estilos";
 
 type PropriedadesAdminConsultas = {
   aoAlterar: () => void;
@@ -178,17 +170,17 @@ export default function AdminConsultas({
   }
 
   return (
-    <section style={{ marginTop: "2rem" }}>
+    <section className="secao">
       <h2>Consultas</h2>
       <p>{consultas.length} consulta(s) cadastrada(s).</p>
 
-      {erro && <p style={estiloErro}>{erro}</p>}
+      {erro && <p className="alerta alerta--erro">{erro}</p>}
 
-      <form onSubmit={salvarConsulta} style={{ marginBottom: "1rem" }}>
+      <form onSubmit={salvarConsulta} className="formulario">
         <label htmlFor="consulta-medico">Médico</label>
         <select
           id="consulta-medico"
-          style={estiloEntrada}
+          className="campo"
           value={formularioConsulta.medicoId}
           onChange={(evento) =>
             definirFormularioConsulta({
@@ -208,7 +200,7 @@ export default function AdminConsultas({
         <label htmlFor="consulta-paciente">Paciente</label>
         <select
           id="consulta-paciente"
-          style={estiloEntrada}
+          className="campo"
           value={formularioConsulta.pacienteId}
           onChange={(evento) =>
             definirFormularioConsulta({
@@ -229,7 +221,7 @@ export default function AdminConsultas({
         <input
           id="consulta-data"
           type="datetime-local"
-          style={estiloEntrada}
+          className="campo"
           value={formularioConsulta.dataHora}
           onChange={(evento) =>
             definirFormularioConsulta({
@@ -239,13 +231,13 @@ export default function AdminConsultas({
           }
         />
 
-        <button type="submit" style={estiloBotao}>
+        <button type="submit" className="botao">
           Salvar consulta
         </button>
         {formularioConsulta.id != null && (
           <button
             type="button"
-            style={estiloBotao}
+            className="botao"
             onClick={() => definirFormularioConsulta(formularioConsultaVazio)}
           >
             Cancelar
@@ -258,34 +250,34 @@ export default function AdminConsultas({
       ) : consultas.length === 0 ? (
         <p>Nenhuma consulta cadastrada.</p>
       ) : (
-        <table style={estiloTabela}>
+        <table className="tabela">
           <thead>
-            <tr style={estiloCabecalho}>
-              <th style={estiloCelula}>Médico</th>
-              <th style={estiloCelula}>Paciente</th>
-              <th style={estiloCelula}>Data e hora</th>
-              <th style={estiloCelula}>Estado</th>
-              <th style={estiloCelula}>Valor</th>
-              <th style={estiloCelula}>Ações</th>
+            <tr>
+              <th>Médico</th>
+              <th>Paciente</th>
+              <th>Data e hora</th>
+              <th>Estado</th>
+              <th>Valor</th>
+              <th>Ações</th>
             </tr>
           </thead>
           <tbody>
             {consultas.map((consulta) => (
               <tr key={consulta.id}>
-                <td style={estiloCelula}>{consulta.medicoNome ?? "-"}</td>
-                <td style={estiloCelula}>{consulta.pacienteNome ?? "-"}</td>
-                <td style={estiloCelula}>
+                <td>{consulta.medicoNome ?? "-"}</td>
+                <td>{consulta.pacienteNome ?? "-"}</td>
+                <td>
                   {consulta.dataHora.replace("T", " ").slice(0, 16)}
                 </td>
-                <td style={estiloCelula}>{consulta.estado}</td>
-                <td style={estiloCelula}>
+                <td>{consulta.estado}</td>
+                <td>
                   {consulta.valorCobrado != null
                     ? "R$ " + consulta.valorCobrado.toFixed(2)
                     : "-"}
                 </td>
-                <td style={estiloCelula}>
+                <td>
                   <button
-                    style={estiloBotao}
+                    className="botao"
                     onClick={() =>
                       definirFormularioConsulta({
                         id: consulta.id,
@@ -298,7 +290,7 @@ export default function AdminConsultas({
                     Editar
                   </button>
                   <button
-                    style={estiloBotao}
+                    className="botao"
                     onClick={() => excluirConsulta(consulta.id)}
                   >
                     Excluir
@@ -306,7 +298,7 @@ export default function AdminConsultas({
                   {consulta.estado === "AGENDADA" && (
                     <>
                       <button
-                        style={estiloBotao}
+                        className="botao"
                         onClick={() =>
                           alterarEstadoDaConsulta(consulta.id, "realizar")
                         }
@@ -314,7 +306,7 @@ export default function AdminConsultas({
                         Realizar
                       </button>
                       <button
-                        style={estiloBotao}
+                        className="botao"
                         onClick={() =>
                           alterarEstadoDaConsulta(consulta.id, "cancelar")
                         }

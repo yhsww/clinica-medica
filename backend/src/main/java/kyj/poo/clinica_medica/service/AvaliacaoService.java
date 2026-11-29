@@ -75,13 +75,24 @@ public class AvaliacaoService {
             );
     }
 
+    public Avaliacao buscarPorConsultaEUsuario(
+        Long consultaId,
+        Long pacienteId
+    ) {
+        return avaliacaoRepository
+            .findByConsultaIdAndPacienteId(consultaId, pacienteId)
+            .orElse(null);
+    }
+
     /** Avaliações do médico, das mais recentes para as mais antigas. */
     public List<Avaliacao> listarPorMedico(Medico medico) {
         if (medico == null) {
             throw new IllegalArgumentException("O médico é obrigatório.");
         }
 
-        return avaliacaoRepository.findByMedicoOrderByDataHoraDescIdDesc(medico);
+        return avaliacaoRepository.findByMedicoOrderByDataHoraDescIdDesc(
+            medico
+        );
     }
 
     private void validarDados(

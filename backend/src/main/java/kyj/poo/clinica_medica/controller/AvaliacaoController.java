@@ -12,6 +12,7 @@ import kyj.poo.clinica_medica.service.AvaliacaoService;
 import kyj.poo.clinica_medica.service.ConsultaService;
 import kyj.poo.clinica_medica.service.MedicoService;
 import kyj.poo.clinica_medica.service.PacienteService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -63,6 +64,26 @@ public class AvaliacaoController {
         return ResponseEntity.created(
             URI.create("/api/avaliacoes/" + avaliacao.getId())
         ).body(AvaliacaoDTO.de(avaliacao));
+    }
+
+    @GetMapping("/consulta/{consultaId}")
+    public ResponseEntity<AvaliacaoDTO> jaAvaliada(
+        @PathVariable Long consultaId,
+        Authentication autenticacao
+    ) {
+        Paciente paciente = pacienteService.buscarPorEmail(
+            autenticacao.getName()
+        );
+        Avaliacao avaliacao = avaliacaoService.buscarPorConsultaEUsuario(
+            consultaId,
+            paciente.getId()
+        );
+
+        if (avaliacao == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(AvaliacaoDTO.de(avaliacao));
     }
 
     @GetMapping("/medico/{medicoId}")

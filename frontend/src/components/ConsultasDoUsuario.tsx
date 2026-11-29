@@ -117,17 +117,20 @@ export default function ConsultasDoUsuario({
   }
 
   return (
-    <section style={{ marginTop: "2rem" }}>
+    <section className="secao">
       <h2>Minhas consultas</h2>
 
-      {erro && <p style={{ color: "red" }}>{erro}</p>}
+      {erro && <p className="alerta alerta--erro">{erro}</p>}
 
       {ehPaciente && (
-        <form onSubmit={agendarConsulta} style={{ marginBottom: "1rem" }}>
+        <form onSubmit={agendarConsulta} className="formulario">
           <div>
-            <label htmlFor="agendar-medico">Médico</label>
+            <label htmlFor="agendar-medico" className="rotulo">
+              Médico
+            </label>
             <select
               id="agendar-medico"
+              className="campo campo--bloco"
               value={medicoSelecionadoId}
               onChange={(evento) =>
                 definirMedicoSelecionadoId(evento.target.value)
@@ -142,17 +145,19 @@ export default function ConsultasDoUsuario({
             </select>
           </div>
           <div>
-            <label htmlFor="agendar-data">Data e hora</label>
+            <label htmlFor="agendar-data" className="rotulo">
+              Data e hora
+            </label>
             <input
               id="agendar-data"
               type="datetime-local"
+              className="campo campo--bloco"
               value={dataHoraSelecionada}
               onChange={(evento) =>
-                definirDataHoraSelecionada(evento.target.value)
-              }
+                definirDataHoraSelecionada(evento.target.value)}
             />
           </div>
-          <button type="submit" style={{ marginTop: "0.5rem" }}>
+          <button type="submit" className="botao botao--bloco botao--abaixo">
             Agendar consulta
           </button>
         </form>
@@ -163,45 +168,28 @@ export default function ConsultasDoUsuario({
       ) : consultas.length === 0 ? (
         <p>Nenhuma consulta cadastrada.</p>
       ) : (
-        <table style={{ borderCollapse: "collapse", border: "1px solid #ccc" }}>
+        <table className="tabela">
           <thead>
             <tr>
-              <th style={{ border: "1px solid #ccc", padding: "0.4rem" }}>
-                Médico
-              </th>
-              <th style={{ border: "1px solid #ccc", padding: "0.4rem" }}>
-                Paciente
-              </th>
-              <th style={{ border: "1px solid #ccc", padding: "0.4rem" }}>
-                Data e hora
-              </th>
-              <th style={{ border: "1px solid #ccc", padding: "0.4rem" }}>
-                Estado
-              </th>
-              <th style={{ border: "1px solid #ccc", padding: "0.4rem" }}>
-                Ações
-              </th>
+              <th>Médico</th>
+              <th>Paciente</th>
+              <th>Data e hora</th>
+              <th>Estado</th>
+              <th>Ações</th>
             </tr>
           </thead>
           <tbody>
             {consultas.map((consulta) => (
               <tr key={consulta.id}>
-                <td style={{ border: "1px solid #ccc", padding: "0.4rem" }}>
-                  {consulta.medicoNome ?? "-"}
-                </td>
-                <td style={{ border: "1px solid #ccc", padding: "0.4rem" }}>
-                  {consulta.pacienteNome ?? "-"}
-                </td>
-                <td style={{ border: "1px solid #ccc", padding: "0.4rem" }}>
-                  {consulta.dataHora.replace("T", " ").slice(0, 16)}
-                </td>
-                <td style={{ border: "1px solid #ccc", padding: "0.4rem" }}>
-                  {consulta.estado}
-                </td>
-                <td style={{ border: "1px solid #ccc", padding: "0.4rem" }}>
+                <td>{consulta.medicoNome ?? "-"}</td>
+                <td>{consulta.pacienteNome ?? "-"}</td>
+                <td>{consulta.dataHora.replace("T", " ").slice(0, 16)}</td>
+                <td>{consulta.estado}</td>
+                <td>
                   {consulta.estado === "AGENDADA" && (
                     <>
                       <button
+                        className="botao"
                         onClick={() =>
                           alterarEstadoDaConsulta(consulta.id, "cancelar")
                         }
@@ -210,6 +198,7 @@ export default function ConsultasDoUsuario({
                       </button>
                       {!ehPaciente && (
                         <button
+                          className="botao"
                           onClick={() =>
                             alterarEstadoDaConsulta(consulta.id, "realizar")
                           }

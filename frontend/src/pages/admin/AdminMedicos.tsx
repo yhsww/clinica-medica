@@ -2,14 +2,6 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { obterMensagemDeErro, requisicaoApi } from "../../api";
 import { useOpcoesApi } from "../../hooks/useOpcoesApi";
-import {
-  estiloBotao,
-  estiloCabecalho,
-  estiloCelula,
-  estiloEntrada,
-  estiloErro,
-  estiloTabela,
-} from "./estilos";
 
 type Medico = {
   id: number;
@@ -112,16 +104,16 @@ export default function AdminMedicos() {
   }
 
   return (
-    <section style={{ marginTop: "2rem" }}>
+    <section className="secao">
       <h2>Médicos cadastrados ({medicos.length})</h2>
 
-      {erro && <p style={estiloErro}>{erro}</p>}
+      {erro && <p className="alerta alerta--erro">{erro}</p>}
 
       {formularioMedico.id != null && (
-        <form onSubmit={salvarMedico} style={{ marginBottom: "1rem" }}>
+        <form onSubmit={salvarMedico} className="formulario">
           <input
             aria-label="Nome do médico"
-            style={estiloEntrada}
+            className="campo campo--bloco"
             placeholder="Nome"
             value={formularioMedico.nome}
             onChange={(evento) =>
@@ -133,7 +125,7 @@ export default function AdminMedicos() {
           />
           <input
             aria-label="E-mail do médico"
-            style={estiloEntrada}
+            className="campo campo--bloco"
             placeholder="E-mail"
             type="email"
             value={formularioMedico.email}
@@ -146,7 +138,7 @@ export default function AdminMedicos() {
           />
           <select
             aria-label="Especialidade do médico"
-            style={estiloEntrada}
+            className="campo campo--bloco"
             value={formularioMedico.especialidade}
             onChange={(evento) =>
               definirFormularioMedico({
@@ -163,7 +155,7 @@ export default function AdminMedicos() {
           </select>
           <input
             aria-label="Valor da consulta do médico"
-            style={estiloEntrada}
+            className="campo campo--bloco"
             placeholder="Valor da consulta"
             type="number"
             step="0.01"
@@ -176,12 +168,12 @@ export default function AdminMedicos() {
               })
             }
           />
-          <button type="submit" style={estiloBotao}>
+          <button type="submit" className="botao botao--abaixo">
             Salvar alterações
           </button>
           <button
             type="button"
-            style={estiloBotao}
+            className="botao botao--abaixo"
             onClick={() => definirFormularioMedico(formularioMedicoVazio)}
           >
             Cancelar
@@ -194,30 +186,30 @@ export default function AdminMedicos() {
       ) : medicos.length === 0 ? (
         <p>Nenhum médico cadastrado.</p>
       ) : (
-        <table style={estiloTabela}>
+        <table className="tabela">
           <thead>
-            <tr style={estiloCabecalho}>
-              <th style={estiloCelula}>Nome</th>
-              <th style={estiloCelula}>E-mail</th>
-              <th style={estiloCelula}>Especialidade</th>
-              <th style={estiloCelula}>Valor consulta particular</th>
-              <th style={estiloCelula}>Ações</th>
+            <tr>
+              <th>Nome</th>
+              <th>E-mail</th>
+              <th>Especialidade</th>
+              <th>Valor consulta particular</th>
+              <th>Ações</th>
             </tr>
           </thead>
           <tbody>
             {medicos.map((medico) => (
               <tr key={medico.id}>
-                <td style={estiloCelula}>{medico.nome}</td>
-                <td style={estiloCelula}>{medico.email}</td>
-                <td style={estiloCelula}>{medico.especialidade ?? "-"}</td>
-                <td style={estiloCelula}>
+                <td>{medico.nome}</td>
+                <td>{medico.email}</td>
+                <td>{medico.especialidade ?? "-"}</td>
+                <td>
                   {medico.valorConsultaParticular != null
                     ? "R$ " + medico.valorConsultaParticular.toFixed(2)
                     : "-"}
                 </td>
-                <td style={estiloCelula}>
+                <td>
                   <button
-                    style={estiloBotao}
+                    className="botao"
                     onClick={() =>
                       definirFormularioMedico({
                         id: medico.id,
@@ -236,7 +228,7 @@ export default function AdminMedicos() {
                     Editar
                   </button>
                   <button
-                    style={estiloBotao}
+                    className="botao"
                     onClick={() => excluirMedico(medico.id)}
                   >
                     Excluir

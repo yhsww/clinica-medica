@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 import kyj.poo.clinica_medica.dto.ConsultaDTO;
 import kyj.poo.clinica_medica.dto.ConsultaRequest;
 import kyj.poo.clinica_medica.model.Consulta;
+import kyj.poo.clinica_medica.model.EstadoDaConsulta;
 import kyj.poo.clinica_medica.service.ConsultaService;
 import kyj.poo.clinica_medica.service.MedicoService;
 import kyj.poo.clinica_medica.service.PacienteService;
@@ -68,6 +69,30 @@ public class ConsultaController {
 
         return ResponseEntity.ok(
             consultas.stream().map(this::toDto).collect(Collectors.toList())
+        );
+    }
+
+    @GetMapping("/realizadas")
+    public ResponseEntity<List<ConsultaDTO>> realizadas(
+        Authentication autenticacao
+    ) {
+        List<Consulta> consultas;
+
+        if (temPapel(autenticacao, "ADMIN")) {
+            consultas = consultaService.listarTodos();
+        } else {
+            consultas = consultaService.listarPorPaciente(
+                pacienteService.buscarPorEmail(autenticacao.getName())
+            );
+        }
+
+        List<Consulta> realizadas = consultas
+            .stream()
+            .filter(c -> c.getEstado() == EstadoDaConsulta.REALIZADA)
+            .collect(Collectors.toList());
+
+        return ResponseEntity.ok(
+            realizadas.stream().map(this::toDto).collect(Collectors.toList())
         );
     }
 

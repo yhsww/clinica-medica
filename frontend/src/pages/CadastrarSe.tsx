@@ -1,6 +1,7 @@
 import { useState } from "react";
-import type { CSSProperties, FormEvent } from "react";
-import { URL_BASE_API, obterMensagemDeErro } from "../api";
+import type { FormEvent } from "react";
+import { ErroApi, cadastrarUsuario } from "../api";
+import type { CadastroRequest } from "../api";
 import { useOpcoesApi } from "../hooks/useOpcoesApi";
 
 type PropriedadesTelaCadastrarSe = {
@@ -8,26 +9,6 @@ type PropriedadesTelaCadastrarSe = {
 };
 
 type TipoDeCadastro = "PACIENTE" | "MEDICO";
-
-const estiloRotulo: CSSProperties = {
-  display: "block",
-  marginTop: "0.75rem",
-  marginBottom: "0.25rem",
-};
-
-const estiloEntrada: CSSProperties = {
-  padding: "0.4rem",
-  border: "1px solid #ccc",
-  borderRadius: "4px",
-  minWidth: "260px",
-};
-
-const estiloBotao: CSSProperties = {
-  cursor: "pointer",
-  padding: "0.4rem 0.8rem",
-  marginRight: "0.5rem",
-  marginTop: "1rem",
-};
 
 export default function TelaCadastrarSe({
   aoVoltar,
@@ -67,12 +48,12 @@ export default function TelaCadastrarSe({
     definirSucesso(null);
     definirSalvando(true);
 
-    const corpoDaRequisicao = ehMedico
+    const corpoDaRequisicao: CadastroRequest = ehMedico
       ? {
           nome,
           email,
           senha,
-          tipo: tipoDeCadastro,
+          tipo: "MEDICO",
           especialidade: especialidadeSelecionada,
           valorConsultaParticular: Number(valorConsultaParticular),
         }
@@ -80,22 +61,13 @@ export default function TelaCadastrarSe({
           nome,
           email,
           senha,
-          tipo: tipoDeCadastro,
+          tipo: "PACIENTE",
           idade: Number(idade),
           planoSaude: planoSaude || null,
         };
 
     try {
-      const resposta = await fetch(`${URL_BASE_API}/auth/cadastrar`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(corpoDaRequisicao),
-      });
-
-      if (!resposta.ok) {
-        definirErro(await obterMensagemDeErro(resposta));
-        return;
-      }
+      await cadastrarUsuario(corpoDaRequisicao);
 
       definirSucesso(
         ehMedico
@@ -103,55 +75,43 @@ export default function TelaCadastrarSe({
           : "Cadastro realizado com sucesso. Faça login para continuar.",
       );
       limparFormulario();
-    } catch {
-      definirErro("Não foi possível cadastrar. Tente novamente.");
+    } catch (erro) {
+      definirErro(
+        erro instanceof ErroApi
+          ? erro.message
+          : "Não foi possível cadastrar. Tente novamente.",
+      );
     } finally {
       definirSalvando(false);
     }
   }
 
   return (
-    <main style={{ padding: "2rem", fontFamily: "Arial, sans-serif" }}>
+    <main className="pagina">
       <h1>Cadastrar-se</h1>
 
-      <button type="button" style={estiloBotao} onClick={aoVoltar}>
+      <button type="button" className="botao" onClick={aoVoltar}>
         Voltar para login
       </button>
 
       {erro && (
-        <p
-          style={{
-            color: "red",
-            backgroundColor: "#fff0f0",
-            padding: "0.75rem",
-          }}
-        >
-          {erro}
-        </p>
+        <p className="alerta alerta--erro">{erro}</p>
       )}
       {sucesso && (
-        <p
-          style={{
-            color: "green",
-            backgroundColor: "#f0fff0",
-            padding: "0.75rem",
-          }}
-        >
-          {sucesso}
-        </p>
+        <p className="alerta alerta--sucesso">{sucesso}</p>
       )}
 
       <form
         onSubmit={aoEnviarCadastro}
         noValidate
-        style={{ maxWidth: "420px" }}
+        className="formulario formulario--estreito"
       >
-        <label htmlFor="tipo" style={estiloRotulo}>
+        <label htmlFor="tipo" className="rotulo">
           Tipo de cadastro
         </label>
         <select
           id="tipo"
-          style={estiloEntrada}
+          className="campo campo--bloco"
           value={tipoDeCadastro}
           onChange={(evento) =>
             definirTipoDeCadastro(evento.target.value as TipoDeCadastro)
@@ -161,46 +121,46 @@ export default function TelaCadastrarSe({
           <option value="MEDICO">Médico</option>
         </select>
 
-        <label htmlFor="nome" style={estiloRotulo}>
+        <label htmlFor="nome" className="rotulo">
           Nome
         </label>
         <input
           id="nome"
-          style={estiloEntrada}
+          className="campo campo--bloco"
           value={nome}
           onChange={(evento) => definirNome(evento.target.value)}
         />
 
-        <label htmlFor="email" style={estiloRotulo}>
+        <label htmlFor="email" className="rotulo">
           E-mail
         </label>
         <input
           id="email"
           type="email"
-          style={estiloEntrada}
+          className="campo campo--bloco"
           value={email}
           onChange={(evento) => definirEmail(evento.target.value)}
         />
 
-        <label htmlFor="senha" style={estiloRotulo}>
+        <label htmlFor="senha" className="rotulo">
           Senha
         </label>
         <input
           id="senha"
           type="password"
-          style={estiloEntrada}
+          className="campo campo--bloco"
           value={senha}
           onChange={(evento) => definirSenha(evento.target.value)}
         />
 
         {ehMedico ? (
           <>
-            <label htmlFor="especialidade" style={estiloRotulo}>
+            <label htmlFor="especialidade" className="rotulo">
               Especialidade
             </label>
             <select
               id="especialidade"
-              style={estiloEntrada}
+              className="campo campo--bloco"
               value={especialidadeSelecionada}
               onChange={(evento) => definirEspecialidade(evento.target.value)}
             >
@@ -211,7 +171,7 @@ export default function TelaCadastrarSe({
               ))}
             </select>
 
-            <label htmlFor="valor" style={estiloRotulo}>
+            <label htmlFor="valor" className="rotulo">
               Valor da consulta
             </label>
             <input
@@ -219,7 +179,8 @@ export default function TelaCadastrarSe({
               type="number"
               step="0.01"
               min="0"
-              style={estiloEntrada}
+              className="campo campo--bloco"
+              placeholder="Valor da consulta"
               value={valorConsultaParticular}
               onChange={(evento) =>
                 definirValorConsultaParticular(evento.target.value)
@@ -228,24 +189,25 @@ export default function TelaCadastrarSe({
           </>
         ) : (
           <>
-            <label htmlFor="idade" style={estiloRotulo}>
+            <label htmlFor="idade" className="rotulo">
               Idade
             </label>
             <input
               id="idade"
               type="number"
               min="1"
-              style={estiloEntrada}
+              className="campo campo--bloco"
+              placeholder="Idade"
               value={idade}
               onChange={(evento) => definirIdade(evento.target.value)}
             />
 
-            <label htmlFor="plano" style={estiloRotulo}>
+            <label htmlFor="plano" className="rotulo">
               Plano de saúde
             </label>
             <select
               id="plano"
-              style={estiloEntrada}
+              className="campo campo--bloco"
               value={planoSaude}
               onChange={(evento) => definirPlanoSaude(evento.target.value)}
             >
@@ -259,11 +221,15 @@ export default function TelaCadastrarSe({
           </>
         )}
 
-        <div>
-          <button type="submit" style={estiloBotao} disabled={salvando}>
+        <div className="acoes">
+          <button type="submit" className="botao botao--bloco" disabled={salvando}>
             {salvando ? "Cadastrando..." : "Cadastrar-se"}
           </button>
-          <button type="button" style={estiloBotao} onClick={limparFormulario}>
+          <button
+            type="button"
+            className="botao botao--bloco"
+            onClick={limparFormulario}
+          >
             Limpar
           </button>
         </div>
