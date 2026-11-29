@@ -2,7 +2,7 @@
 
 - [ ] implementar o frontend
 
-- [ ] integrar frontend e backend
+- [x] integrar frontend e backend
 
 - [x] implementar os controllers/API necessários
 
