@@ -3,10 +3,14 @@ package kyj.poo.clinica_medica.service;
 import java.util.List;
 import kyj.poo.clinica_medica.exception.OperacaoInvalidaException;
 import kyj.poo.clinica_medica.exception.RecursoNaoEncontradoException;
+import kyj.poo.clinica_medica.model.Avaliacao;
 import kyj.poo.clinica_medica.model.Conta;
+import kyj.poo.clinica_medica.model.Consulta;
 import kyj.poo.clinica_medica.model.Medico;
 import kyj.poo.clinica_medica.model.Paciente;
+import kyj.poo.clinica_medica.repository.AvaliacaoRepository;
 import kyj.poo.clinica_medica.repository.ContaRepository;
+import kyj.poo.clinica_medica.repository.ConsultaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,9 +18,17 @@ import org.springframework.transaction.annotation.Transactional;
 public class ContaService {
 
     private final ContaRepository contaRepository;
+    private final ConsultaRepository consultaRepository;
+    private final AvaliacaoRepository avaliacaoRepository;
 
-    public ContaService(ContaRepository contaRepository) {
+    public ContaService(
+        ContaRepository contaRepository,
+        ConsultaRepository consultaRepository,
+        AvaliacaoRepository avaliacaoRepository
+    ) {
         this.contaRepository = contaRepository;
+        this.consultaRepository = consultaRepository;
+        this.avaliacaoRepository = avaliacaoRepository;
     }
 
     public List<Conta> listarTodos() {
@@ -88,6 +100,16 @@ public class ContaService {
 
     @Transactional
     public void excluir(Long contaId) {
-        contaRepository.delete(buscarPorId(contaId));
+        Conta conta = buscarPorId(contaId);
+        Consulta consulta = conta.getConsulta();
+
+        if (consulta != null) {
+            avaliacaoRepository
+                .findByConsulta(consulta)
+                .ifPresent(avaliacaoRepository::delete);
+            consultaRepository.delete(consulta);
+        }
+
+        contaRepository.delete(conta);
     }
 }

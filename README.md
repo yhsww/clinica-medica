@@ -1,5 +1,3 @@
-# baixem o bun e executem bun dev no terminal pra rodar o front
-
 - [ ] implementar o frontend
 
 - [x] integrar frontend e backend

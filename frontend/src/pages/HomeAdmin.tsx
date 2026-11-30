@@ -5,6 +5,7 @@ import AdminListaDeEspera from "./admin/AdminListaDeEspera";
 import AdminContas from "./admin/AdminContas";
 import AdminMedicos from "./admin/AdminMedicos";
 import AdminPacientes from "./admin/AdminPacientes";
+import AdminRelatorios from "./admin/AdminRelatorios";
 
 type PropriedadesTelaAdmin = {
   usuario: Usuario;
@@ -34,6 +35,7 @@ export default function TelaAdmin({ usuario, aoSair }: PropriedadesTelaAdmin) {
         }
       />
       <AdminContas contadorAlteracoesConsultas={contadorAlteracoesConsultas} />
+      <AdminRelatorios />
     </main>
   );
 }

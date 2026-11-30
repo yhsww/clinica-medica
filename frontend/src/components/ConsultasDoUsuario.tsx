@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { obterMensagemDeErro, requisicaoApi } from "../api";
+import {
+  listarContasMinhas,
+  obterMensagemDeErro,
+  pagarConta,
+  requisicaoApi,
+} from "../api";
+import type { ContaDTO } from "../api";
 import type { Usuario } from "../types";
 
 type Medico = {
@@ -28,11 +34,22 @@ export default function ConsultasDoUsuario({
 }: PropriedadesConsultasDoUsuario) {
   const ehPaciente = usuario.papel === "paciente";
   const [consultas, definirConsultas] = useState<Consulta[]>([]);
+  const [contas, definirContas] = useState<ContaDTO[]>([]);
   const [medicos, definirMedicos] = useState<Medico[]>([]);
   const [medicoSelecionadoId, definirMedicoSelecionadoId] = useState("");
   const [dataHoraSelecionada, definirDataHoraSelecionada] = useState("");
   const [erro, definirErro] = useState<string | null>(null);
   const [carregando, definirCarregando] = useState(true);
+
+  const carregarContasPaciente = useCallback(async () => {
+    if (!ehPaciente) return;
+    try {
+      const contasPaciente = await listarContasMinhas();
+      definirContas(contasPaciente);
+    } catch {
+      definirErro("Não foi possível carregar as contas.");
+    }
+  }, [ehPaciente]);
 
   const carregarDados = useCallback(async () => {
     definirErro(null);
@@ -64,11 +81,12 @@ export default function ConsultasDoUsuario({
     async function carregarDadosIniciais() {
       definirCarregando(true);
       await carregarDados();
+      await carregarContasPaciente();
       definirCarregando(false);
     }
 
     carregarDadosIniciais();
-  }, [carregarDados]);
+  }, [carregarDados, carregarContasPaciente]);
 
   async function agendarConsulta(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -98,6 +116,7 @@ export default function ConsultasDoUsuario({
     definirMedicoSelecionadoId("");
     definirDataHoraSelecionada("");
     await carregarDados();
+    await carregarContasPaciente();
   }
 
   async function alterarEstadoDaConsulta(
@@ -114,6 +133,29 @@ export default function ConsultasDoUsuario({
     }
 
     await carregarDados();
+    await carregarContasPaciente();
+  }
+
+  async function pagarContaDaConsulta(idConsulta: number) {
+    const conta = contas.find((c) => c.consultaId === idConsulta);
+
+    if (!conta) {
+      definirErro("Não foi encontrada uma conta para esta consulta.");
+      return;
+    }
+
+    if (conta.paga) {
+      definirErro("Esta conta já está paga.");
+      return;
+    }
+
+    try {
+      await pagarConta(conta.id);
+      definirErro(null);
+      await carregarContasPaciente();
+    } catch {
+      definirErro("Não foi possível pagar a conta. Tente novamente.");
+    }
   }
 
   return (
@@ -154,7 +196,8 @@ export default function ConsultasDoUsuario({
               className="campo campo--bloco"
               value={dataHoraSelecionada}
               onChange={(evento) =>
-                definirDataHoraSelecionada(evento.target.value)}
+                definirDataHoraSelecionada(evento.target.value)
+              }
             />
           </div>
           <button type="submit" className="botao botao--bloco botao--abaixo">
@@ -175,42 +218,79 @@ export default function ConsultasDoUsuario({
               <th>Paciente</th>
               <th>Data e hora</th>
               <th>Estado</th>
+              <th>Conta</th>
               <th>Ações</th>
             </tr>
           </thead>
           <tbody>
-            {consultas.map((consulta) => (
-              <tr key={consulta.id}>
-                <td>{consulta.medicoNome ?? "-"}</td>
-                <td>{consulta.pacienteNome ?? "-"}</td>
-                <td>{consulta.dataHora.replace("T", " ").slice(0, 16)}</td>
-                <td>{consulta.estado}</td>
-                <td>
-                  {consulta.estado === "AGENDADA" && (
-                    <>
-                      <button
-                        className="botao"
-                        onClick={() =>
-                          alterarEstadoDaConsulta(consulta.id, "cancelar")
-                        }
-                      >
-                        Cancelar
-                      </button>
-                      {!ehPaciente && (
+            {consultas.map((consulta) => {
+              const conta = contas.find((c) => c.consultaId === consulta.id);
+              const jaPaga = conta?.paga ?? false;
+              const devePagar =
+                ehPaciente &&
+                consulta.estado !== "CANCELADA" &&
+                consulta.valorCobrado != null &&
+                consulta.valorCobrado > 0 &&
+                !jaPaga;
+
+              return (
+                <tr key={consulta.id}>
+                  <td>{consulta.medicoNome ?? "-"}</td>
+                  <td>{consulta.pacienteNome ?? "-"}</td>
+                  <td>{consulta.dataHora.replace("T", " ").slice(0, 16)}</td>
+                  <td>{consulta.estado}</td>
+                  <td>
+                    {ehPaciente && consulta.estado !== "CANCELADA" ? (
+                      <>
+                        {conta ? (
+                          <>
+                            {conta.situacao ?? (jaPaga ? "PAGA" : "PENDENTE")}
+                            {devePagar && (
+                              <button
+                                className="botao"
+                                onClick={() =>
+                                  pagarContaDaConsulta(consulta.id)
+                                }
+                              >
+                                Pagar
+                              </button>
+                            )}
+                          </>
+                        ) : (
+                          <span className="texto-sucesso">ISENTA</span>
+                        )}
+                      </>
+                    ) : (
+                      "-"
+                    )}
+                  </td>
+                  <td>
+                    {consulta.estado === "AGENDADA" && (
+                      <>
                         <button
                           className="botao"
-                          onClick={() =>
-                            alterarEstadoDaConsulta(consulta.id, "realizar")
-                          }
+                          onClick={() => {
+                            alterarEstadoDaConsulta(consulta.id, "cancelar");
+                          }}
                         >
-                          Concluir
+                          Cancelar
                         </button>
-                      )}
-                    </>
-                  )}
-                </td>
-              </tr>
-            ))}
+                        {!ehPaciente && (
+                          <button
+                            className="botao"
+                            onClick={() => {
+                              alterarEstadoDaConsulta(consulta.id, "realizar");
+                            }}
+                          >
+                            Concluir
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       )}

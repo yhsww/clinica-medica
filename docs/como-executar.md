@@ -82,3 +82,5 @@ o app fica em `http://localhost:5173` (ou `http://localhost:5174` caso a porta j
 | `GET`                  | `/api/contas`                  | lista contas                                  |
 | `GET`, `DELETE`        | `/api/contas/{id}`             | busca ou exclui conta                         |
 | `POST`                 | `/api/contas/{id}/pagar`       | marca uma conta como paga                     |
+| `GET`                  | `/api/contas/minhas`           | lista contas do paciente logado               |
+| `GET`                  | `/api/estatisticas`            | relatórios e estatísticas da clínica (apenas admin)           |

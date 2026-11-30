@@ -1,222 +1,278 @@
 *,
 *::before,
 *::after {
-  box-sizing: border-box;
+    box-sizing: border-box;
 }
 
 body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  color: #222;
+    margin: 0;
+    font-family: Arial, sans-serif;
+    color: #222;
 }
 
 /* Layout -------------------------------------------------- */
 
 .pagina {
-  padding: 2rem;
+    padding: 2rem;
 }
 
 .secao {
-  margin-top: 2rem;
+    margin-top: 2rem;
 }
 
 .formulario {
-  margin-bottom: 1rem;
+    margin-bottom: 1rem;
 }
 
 .formulario--estreito {
-  max-width: 420px;
+    max-width: 420px;
 }
 
 .acoes {
-  margin-top: 1rem;
+    margin-top: 1rem;
 }
 
 .filtros {
-  margin-bottom: 1rem;
+    margin-bottom: 1rem;
 }
 
 .cartao {
-  margin-top: 1rem;
-  padding: 1rem;
-  border-radius: 4px;
+    margin-top: 1rem;
+    padding: 1rem;
+    border-radius: 4px;
 }
 
 .cartao--avaliacoes {
-  background: #e6fffa;
-  border: 1px solid #a3e1f5;
+    background: #e6fffa;
+    border: 1px solid #a3e1f5;
 }
 
 .cartao--fila {
-  background: #f5f5f5;
+    background: #f5f5f5;
 }
 
 .item-avaliacao {
-  margin-bottom: 1.5rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid #a3e1f5;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid #a3e1f5;
 }
 
 .item-avaliacao:last-child {
-  margin-bottom: 0;
-  padding-bottom: 0;
-  border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
 }
 
 /* Controles ----------------------------------------------- */
 
 .botao {
-  cursor: pointer;
-  padding: 0.4rem 0.8rem;
-  margin-right: 0.5rem;
+    cursor: pointer;
+    padding: 0.4rem 0.8rem;
+    margin-right: 0.5rem;
 }
 
 .botao--bloco {
-  width: 100%;
-  margin-right: 0;
+    width: 100%;
+    margin-right: 0;
 }
 
 .botao--topo {
-  margin-top: 1rem;
+    margin-top: 1rem;
 }
 
 .botao--abaixo {
-  margin-bottom: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.botao--pagar {
+    background: #28a745;
+    color: #fff;
+    border: none;
+}
+
+.botao--pagar:hover {
+    background: #218838;
 }
 
 .campo {
-  padding: 0.4rem;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  margin-right: 0.5rem;
+    padding: 0.4rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    margin-right: 0.5rem;
 }
 
 .campo--bloco {
-  width: 100%;
-  padding: 0.5rem;
-  margin-top: 0.25rem;
-  margin-right: 0;
+    width: 100%;
+    padding: 0.5rem;
+    margin-top: 0.25rem;
+    margin-right: 0;
 }
 
 .campo--largo {
-  min-width: 260px;
+    min-width: 260px;
 }
 
 .campo--texto {
-  width: 100%;
-  padding: 0.5rem;
-  margin-top: 0.25rem;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  min-height: 80px;
+    width: 100%;
+    padding: 0.5rem;
+    margin-top: 0.25rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    min-height: 80px;
 }
 
 .rotulo {
-  display: block;
-  margin-top: 0.75rem;
-  margin-bottom: 0.25rem;
+    display: block;
+    margin-top: 0.75rem;
+    margin-bottom: 0.25rem;
 }
 
 .rotulo--inline {
-  display: inline;
-  margin-right: 0.5rem;
+    display: inline;
+    margin-right: 0.5rem;
 }
 
 .rotulo--inline-espacado {
-  display: inline;
-  margin-left: 1rem;
-  margin-right: 0.5rem;
+    display: inline;
+    margin-left: 1rem;
+    margin-right: 0.5rem;
 }
 
 .ajuda {
-  color: #666;
+    color: #666;
 }
 
 .texto-erro {
-  color: red;
+    color: red;
 }
 
 .texto-sucesso {
-  margin-top: 0.5rem;
-  color: #28a745;
+    margin-top: 0.5rem;
+    color: #28a745;
 }
 
 .nota-avaliacao {
-  margin-top: 0.5rem;
-  font-size: 0.875rem;
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
 }
 
 /* Alertas ------------------------------------------------- */
 
 .alerta {
-  padding: 0.75rem;
-  margin-bottom: 1rem;
-  border-radius: 4px;
+    padding: 0.75rem;
+    margin-bottom: 1rem;
+    border-radius: 4px;
 }
 
 .alerta--erro {
-  color: red;
-  background-color: #fff0f0;
+    color: red;
+    background-color: #fff0f0;
 }
 
 .alerta--sucesso {
-  color: green;
-  background-color: #f0fff0;
+    color: green;
+    background-color: #f0fff0;
 }
 
 /* Tabelas ------------------------------------------------- */
 
 .tabela {
-  width: 100%;
-  margin-top: 0.5rem;
-  border: 1px solid #ddd;
-  border-collapse: collapse;
+    width: 100%;
+    margin-top: 0.5rem;
+    border: 1px solid #ddd;
+    border-collapse: collapse;
 }
 
 .tabela th,
 .tabela td {
-  padding: 0.75rem;
-  border: 1px solid #ddd;
-  text-align: left;
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    text-align: left;
 }
 
 .tabela thead tr {
-  background-color: #f5f5f5;
+    background-color: #f5f5f5;
 }
 
 /* Avaliação ----------------------------------------------- */
 
 .estrelas {
-  display: flex;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
 }
 
 .estrela {
-  padding: 0.4rem 0.8rem;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  background: #fff;
-  color: #333;
-  cursor: pointer;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background: #fff;
+    color: #333;
+    cursor: pointer;
 }
 
 .estrela--ativa {
-  background: #0066cc;
-  color: #fff;
+    background: #0066cc;
+    color: #fff;
 }
 
 .link-acao {
-  color: #0066cc;
-  text-decoration: underline;
-  cursor: pointer;
+    color: #0066cc;
+    text-decoration: underline;
+    cursor: pointer;
 }
 
 .lista-limpa {
-  padding: 0;
-  list-style: none;
+    padding: 0;
+    list-style: none;
 }
 
 .lista-limpa li {
-  margin-bottom: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.grid-estatisticas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.card-estatistica {
+    padding: 1rem;
+    border-radius: 4px;
+    background: #f8f9fa;
+    border: 1px solid #ddd;
+}
+
+.card-estatistica .valor {
+    font-size: 1.75rem;
+    font-weight: bold;
+    color: #0066cc;
+    margin-bottom: 0.25rem;
+}
+
+.card-estatistica .rotulo {
+    font-size: 0.875rem;
+    color: #555;
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.card-estatistica--destaque {
+    background: #e6fffa;
+    border-color: #a3e1f5;
+}
+
+.card-estatistica--destaque .valor {
+    color: #0066cc;
+}
+
+.tabela-relatorios {
+    margin-top: 1rem;
+}
+
+.tabela-relatorios td:nth-child(3),
+.tabela-relatorios th:nth-child(3) {
+    text-align: center;
 }

@@ -89,6 +89,21 @@ export interface ListaEsperaDTO {
   posicao: number | null;
 }
 
+export interface ConsultasPorMedicoDTO {
+  medicoId: number;
+  medicoNome: string;
+  quantidade: number;
+}
+
+export interface EstatisticasDTO {
+  medicoMaisBemAvaliado: string | null;
+  mediaMedicoMaisBemAvaliado: number | null;
+  especialidadeMaisProcurada: string | null;
+  totalConsultasRealizadas: number;
+  mediaGeralAvaliacoes: number;
+  consultasRealizadasPorMedico: ConsultasPorMedicoDTO[];
+}
+
 export class ErroApi extends Error {
   readonly status: number;
 
@@ -194,6 +209,13 @@ export async function obtterAvaliacoesMedico(
   return data as unknown as AvaliacaoDTO[];
 }
 
+export async function listarContasMinhas(): Promise<ContaDTO[]> {
+  const resposta = await requisicaoApi("/contas/minhas");
+  if (!resposta.ok) throw new Error("Erro ao carregar contas.");
+  const data = await resposta.json();
+  return (data as unknown as ContaDTO[]) ?? [];
+}
+
 export async function pagarConta(contId: number): Promise<ContaDTO> {
   const res = await requisicaoApi(`/contas/${contId}/pagar`, {
     method: "POST",
@@ -249,10 +271,7 @@ async function validarResposta(
   }
 }
 
-export async function login(
-  email: string,
-  senha: string,
-): Promise<LoginDTO> {
+export async function login(email: string, senha: string): Promise<LoginDTO> {
   const resposta = await requisicaoApi("/auth/login", {
     method: "POST",
     body: JSON.stringify({ email, senha }),
@@ -298,6 +317,12 @@ export async function listarListaEspera(
   );
   await validarResposta(resposta, "Erro ao carregar a lista de espera.");
   return (await resposta.json()) as ListaEsperaDTO[];
+}
+
+export async function obterEstatisticas(): Promise<EstatisticasDTO> {
+  const resposta = await requisicaoApi("/estatisticas");
+  await validarResposta(resposta, "Erro ao carregar estatísticas.");
+  return (await resposta.json()) as EstatisticasDTO;
 }
 
 export async function submeterAvaliacao(

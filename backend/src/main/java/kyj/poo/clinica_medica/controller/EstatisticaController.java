@@ -5,9 +5,13 @@ import java.util.List;
 import java.util.Optional;
 import kyj.poo.clinica_medica.dto.EstatisticasDTO;
 import kyj.poo.clinica_medica.model.Medico;
+import kyj.poo.clinica_medica.model.Papel;
 import kyj.poo.clinica_medica.model.especialidade.Especialidade;
+import kyj.poo.clinica_medica.security.UsuarioAutenticado;
 import kyj.poo.clinica_medica.service.EstatisticaService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -23,7 +27,13 @@ public class EstatisticaController {
     }
 
     @GetMapping
-    public ResponseEntity<EstatisticasDTO> obter() {
+    public ResponseEntity<EstatisticasDTO> obter(Authentication autenticacao) {
+        if (!UsuarioAutenticado.temPapel(autenticacao, Papel.ADMIN)) {
+            throw new AccessDeniedException(
+                "Apenas administradores podem acessar as estatísticas."
+            );
+        }
+
         Optional<Medico> melhor = estatisticaService.medicoMaisBemAvaliado();
 
         List<EstatisticasDTO.ConsultasPorMedico> porMedico = estatisticaService
