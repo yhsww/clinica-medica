@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import Inicio from './pages/Inicio'
 import TelaLogin from './pages/Login'
 import TelaAdmin from './pages/HomeAdmin'
 import TelaPaciente from './pages/HomePaciente'
@@ -6,26 +7,37 @@ import TelaMedico from './pages/HomeMedico'
 import TelaCadastrarSe from './pages/CadastrarSe'
 import type { Usuario } from './types'
 
+type Tela = 'inicio' | 'login' | 'cadastrar'
+
 type EstadoAutenticacao = {
   autenticado: boolean
   usuario: Usuario | null
 }
 
-function carregarAutenticacao(): EstadoAutenticacao {
-  const dadosBrutos = localStorage.getItem('user')
+function telaDaUrl(): Tela {
+  const hash = window.location.hash.replace('#', '')
+  return hash === 'login' || hash === 'cadastrar' ? hash : 'inicio'
+}
 
-  if (!dadosBrutos) {
+function carregarAutenticacao(): EstadoAutenticacao {
+  try {
+    const dadosBrutos = localStorage.getItem('user')
+
+    if (!dadosBrutos) {
+      return { autenticado: false, usuario: null }
+    }
+
+    const dados = JSON.parse(dadosBrutos)
+    const usuario: Usuario = {
+      nome: dados.nome ?? dados.name,
+      email: dados.email,
+      papel: (dados.papel ?? dados.role) as Usuario['papel'],
+    }
+
+    return { autenticado: true, usuario }
+  } catch {
     return { autenticado: false, usuario: null }
   }
-
-  const dados = JSON.parse(dadosBrutos)
-  const usuario: Usuario = {
-    nome: dados.nome ?? dados.name,
-    email: dados.email,
-    papel: (dados.papel ?? dados.role) as Usuario['papel'],
-  }
-
-  return { autenticado: true, usuario }
 }
 
 function limparAutenticacao() {
@@ -33,32 +45,30 @@ function limparAutenticacao() {
 }
 
 function App() {
-  const [autenticacao, definirAutenticacao] = useState<EstadoAutenticacao>({
-    autenticado: false,
-    usuario: null,
-  })
-  const [inicializado, definirInicializado] = useState(false)
-  const [tela, definirTela] = useState<'login' | 'cadastrar'>('login')
+  const [autenticacao, definirAutenticacao] =
+      useState<EstadoAutenticacao>(carregarAutenticacao)
+  const [tela, definirTela] = useState<Tela>(telaDaUrl)
 
   useEffect(() => {
-    definirAutenticacao(carregarAutenticacao())
-    definirInicializado(true)
+    const aoMudarEndereco = () => definirTela(telaDaUrl())
+    window.addEventListener('hashchange', aoMudarEndereco)
+    return () => window.removeEventListener('hashchange', aoMudarEndereco)
   }, [])
+
+  function irPara(destino: Tela) {
+    window.location.hash = destino === 'inicio' ? '' : destino
+  }
 
   function aoEntrar(usuario: Usuario) {
     localStorage.setItem('user', JSON.stringify(usuario))
     definirAutenticacao({ autenticado: true, usuario })
-    definirTela('login')
+    irPara('inicio')
   }
 
   function aoSair() {
     limparAutenticacao()
     definirAutenticacao({ autenticado: false, usuario: null })
-    definirTela('login')
-  }
-
-  if (!inicializado) {
-    return <main>Carregando...</main>
+    irPara('inicio')
   }
 
   if (autenticacao.autenticado && autenticacao.usuario) {
@@ -74,10 +84,24 @@ function App() {
   }
 
   if (tela === 'cadastrar') {
-    return <TelaCadastrarSe aoVoltar={() => definirTela('login')} />
+    return <TelaCadastrarSe aoVoltar={() => irPara('inicio')} />
   }
 
-  return <TelaLogin aoEntrar={aoEntrar} aoCadastrarSe={() => definirTela('cadastrar')} />
+  if (tela === 'login') {
+    return (
+        <TelaLogin
+            aoEntrar={aoEntrar}
+            aoCadastrarSe={() => irPara('cadastrar')}
+        />
+    )
+  }
+
+  return (
+      <Inicio
+          aoEntrar={() => irPara('login')}
+          aoCadastrar={() => irPara('cadastrar')}
+      />
+  )
 }
 
 export default App
