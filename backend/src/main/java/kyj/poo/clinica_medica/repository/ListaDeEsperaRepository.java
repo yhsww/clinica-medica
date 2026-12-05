@@ -17,4 +17,6 @@ public interface ListaDeEsperaRepository
     );
 
     List<ListaDeEspera> findByPacienteOrderByDataHoraAsc(Paciente paciente);
+
+    List<ListaDeEspera> findAllByOrderByDataHoraAscPosicaoAsc();
 }

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -13,7 +14,6 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import kyj.poo.clinica_medica.exception.OperacaoInvalidaException;
-import kyj.poo.clinica_medica.model.Avaliacao;
 import kyj.poo.clinica_medica.model.Conta;
 import kyj.poo.clinica_medica.model.Consulta;
 import kyj.poo.clinica_medica.model.EstadoDaConsulta;
@@ -23,6 +23,7 @@ import kyj.poo.clinica_medica.repository.AvaliacaoRepository;
 import kyj.poo.clinica_medica.repository.ContaRepository;
 import kyj.poo.clinica_medica.repository.ConsultaRepository;
 import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
 
 class ContaServiceTest {
 
@@ -129,7 +130,7 @@ class ContaServiceTest {
     }
 
     @Test
-    void deveExcluirAvaliacaoAoExcluirContaComConsultaAtrelada() {
+    void naoDeveExcluirContaDeConsultaRealizada() {
         Consulta consulta = new Consulta(
             mock(Medico.class),
             mock(Paciente.class),
@@ -139,26 +140,41 @@ class ContaServiceTest {
         consulta.setId(7L);
         consulta.setEstado(EstadoDaConsulta.REALIZADA);
 
-        Avaliacao avaliacao = new Avaliacao(
+        Conta conta = new Conta(consulta, BigDecimal.TEN);
+        conta.setId(3L);
+
+        when(contaRepository.findById(3L)).thenReturn(Optional.of(conta));
+
+        assertThrows(OperacaoInvalidaException.class, () ->
+            servico.excluir(3L)
+        );
+
+        verify(contaRepository, never()).delete(any());
+        verify(consultaRepository, never()).delete(any());
+        verify(avaliacaoRepository, never()).delete(any());
+    }
+
+    @Test
+    void deveExcluirContaAntesDaConsultaParaRespeitarAChaveEstrangeira() {
+        Consulta consulta = new Consulta(
             mock(Medico.class),
             mock(Paciente.class),
-            consulta,
-            5,
-            "Otimo"
+            null,
+            BigDecimal.TEN
         );
+        consulta.setId(7L);
+        consulta.setEstado(EstadoDaConsulta.CANCELADA);
 
         Conta conta = new Conta(consulta, BigDecimal.TEN);
         conta.setId(3L);
 
         when(contaRepository.findById(3L)).thenReturn(Optional.of(conta));
-        when(avaliacaoRepository.findByConsulta(consulta))
-            .thenReturn(Optional.of(avaliacao));
 
         servico.excluir(3L);
 
-        verify(avaliacaoRepository).delete(avaliacao);
-        verify(consultaRepository).delete(consulta);
-        verify(contaRepository).delete(conta);
+        InOrder ordem = inOrder(contaRepository, consultaRepository);
+        ordem.verify(contaRepository).delete(conta);
+        ordem.verify(consultaRepository).delete(consulta);
     }
 
     @Test

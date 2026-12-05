@@ -12,6 +12,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -125,6 +126,18 @@ public class GlobalExceptionHandler {
             HttpStatus.NOT_FOUND,
             "Não encontrado",
             "Endpoint não existe: " + ex.getRequestURL()
+        );
+    }
+
+    /** Rota inexistente: o Spring a trata como recurso estático não achado. */
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ErroResponse> rotaNaoEncontrada(
+        NoResourceFoundException ex
+    ) {
+        return resposta(
+            HttpStatus.NOT_FOUND,
+            "Não encontrado",
+            "Endpoint não existe: /" + ex.getResourcePath()
         );
     }
 

@@ -6,6 +6,7 @@ import kyj.poo.clinica_medica.exception.RecursoNaoEncontradoException;
 import kyj.poo.clinica_medica.model.Avaliacao;
 import kyj.poo.clinica_medica.model.Conta;
 import kyj.poo.clinica_medica.model.Consulta;
+import kyj.poo.clinica_medica.model.EstadoDaConsulta;
 import kyj.poo.clinica_medica.model.Medico;
 import kyj.poo.clinica_medica.model.Paciente;
 import kyj.poo.clinica_medica.repository.AvaliacaoRepository;
@@ -98,10 +99,27 @@ public class ContaService {
         return contaRepository.save(conta);
     }
 
+    /**
+     * Exclui a conta junto com a consulta atrelada. Consultas realizadas fazem
+     * parte do histórico do paciente (prontuário, avaliação) e não podem ser
+     * apagadas (§12), então a conta delas também fica preservada.
+     */
     @Transactional
     public void excluir(Long contaId) {
         Conta conta = buscarPorId(contaId);
         Consulta consulta = conta.getConsulta();
+
+        if (
+            consulta != null &&
+            consulta.getEstado() == EstadoDaConsulta.REALIZADA
+        ) {
+            throw new OperacaoInvalidaException(
+                "Não é possível excluir a conta de uma consulta realizada: ela faz parte do histórico do paciente."
+            );
+        }
+
+        // A conta aponta para a consulta: ela sai primeiro para não violar a FK
+        contaRepository.delete(conta);
 
         if (consulta != null) {
             avaliacaoRepository
@@ -109,7 +127,5 @@ public class ContaService {
                 .ifPresent(avaliacaoRepository::delete);
             consultaRepository.delete(consulta);
         }
-
-        contaRepository.delete(conta);
     }
 }

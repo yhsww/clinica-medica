@@ -135,6 +135,9 @@ public class SecurityConfig {
                     // Médico registra o prontuário (§7)
                     .requestMatchers(HttpMethod.POST, "/api/prontuarios")
                     .hasAnyRole("ADMIN", "MEDICO")
+                    // Só o admin remove alguém da lista de espera
+                    .requestMatchers(HttpMethod.DELETE, "/api/lista-espera/*")
+                    .hasRole("ADMIN")
                     // Lista completa de pacientes só para o admin
                     .requestMatchers(HttpMethod.GET, "/api/pacientes")
                     .hasRole("ADMIN")

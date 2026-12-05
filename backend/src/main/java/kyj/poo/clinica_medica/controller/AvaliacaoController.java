@@ -8,12 +8,15 @@ import kyj.poo.clinica_medica.dto.AvaliacaoRequest;
 import kyj.poo.clinica_medica.model.Avaliacao;
 import kyj.poo.clinica_medica.model.Consulta;
 import kyj.poo.clinica_medica.model.Paciente;
+import kyj.poo.clinica_medica.model.Papel;
+import kyj.poo.clinica_medica.security.UsuarioAutenticado;
 import kyj.poo.clinica_medica.service.AvaliacaoService;
 import kyj.poo.clinica_medica.service.ConsultaService;
 import kyj.poo.clinica_medica.service.MedicoService;
 import kyj.poo.clinica_medica.service.PacienteService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -66,18 +69,44 @@ public class AvaliacaoController {
         ).body(AvaliacaoDTO.de(avaliacao));
     }
 
+    /**
+     * Avaliação de uma consulta: o paciente vê a própria, o médico a das
+     * consultas que atendeu e o admin qualquer uma. 404 = ainda não avaliada.
+     */
     @GetMapping("/consulta/{consultaId}")
     public ResponseEntity<AvaliacaoDTO> jaAvaliada(
         @PathVariable Long consultaId,
         Authentication autenticacao
     ) {
-        Paciente paciente = pacienteService.buscarPorEmail(
-            autenticacao.getName()
-        );
-        Avaliacao avaliacao = avaliacaoService.buscarPorConsultaEUsuario(
-            consultaId,
-            paciente.getId()
-        );
+        Avaliacao avaliacao;
+
+        if (UsuarioAutenticado.temPapel(autenticacao, Papel.PACIENTE)) {
+            Paciente paciente = pacienteService.buscarPorEmail(
+                autenticacao.getName()
+            );
+            avaliacao = avaliacaoService.buscarPorConsultaEUsuario(
+                consultaId,
+                paciente.getId()
+            );
+        } else {
+            Consulta consulta = consultaService.buscarPorId(consultaId);
+            boolean medicoDaConsulta =
+                UsuarioAutenticado.temPapel(autenticacao, Papel.MEDICO) &&
+                consultaService.pertenceAoMedico(
+                    consulta,
+                    medicoService.buscarPorEmail(autenticacao.getName())
+                );
+
+            if (
+                !medicoDaConsulta &&
+                !UsuarioAutenticado.temPapel(autenticacao, Papel.ADMIN)
+            ) {
+                throw new AccessDeniedException(
+                    "Acesso restrito ao médico da consulta ou ao administrador."
+                );
+            }
+            avaliacao = avaliacaoService.buscarPorConsulta(consulta);
+        }
 
         if (avaliacao == null) {
             return ResponseEntity.notFound().build();

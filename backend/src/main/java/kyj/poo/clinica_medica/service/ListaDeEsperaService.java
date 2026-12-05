@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import kyj.poo.clinica_medica.exception.OperacaoInvalidaException;
+import kyj.poo.clinica_medica.exception.RecursoNaoEncontradoException;
 import kyj.poo.clinica_medica.model.Consulta;
 import kyj.poo.clinica_medica.model.EstadoDaConsulta;
 import kyj.poo.clinica_medica.model.ListaDeEspera;
@@ -82,6 +83,30 @@ public class ListaDeEsperaService {
         }
         return listaDeEsperaRepository.findByPacienteOrderByDataHoraAsc(
             paciente
+        );
+    }
+
+    /** Todas as filas, por data e posição (visão do administrador). */
+    public List<ListaDeEspera> listarTodas() {
+        return listaDeEsperaRepository.findAllByOrderByDataHoraAscPosicaoAsc();
+    }
+
+    /** Tira a entrada da fila e reposiciona quem estava atrás dela. */
+    @Transactional
+    public void remover(Long entradaId) {
+        ListaDeEspera entrada = listaDeEsperaRepository
+            .findById(entradaId)
+            .orElseThrow(() ->
+                new RecursoNaoEncontradoException(
+                    "Entrada da lista de espera não encontrada."
+                )
+            );
+
+        listaDeEsperaRepository.delete(entrada);
+        listaDeEsperaRepository.flush();
+        reorganizarFila(
+            entrada.getMedico(),
+            entrada.getDataHora().toLocalDate()
         );
     }
 
