@@ -3,6 +3,8 @@ import type { FormEvent } from "react";
 import { ErroApi, cadastrarUsuario } from "../api";
 import type { CadastroRequest } from "../api";
 import { useOpcoesApi } from "../hooks/useOpcoesApi";
+import PainelAuth from "../components/PainelAuth";
+import CampoAuth from "../components/CampoAuth";
 
 type PropriedadesTelaCadastrarSe = {
   aoVoltar: () => void;
@@ -11,10 +13,10 @@ type PropriedadesTelaCadastrarSe = {
 type TipoDeCadastro = "PACIENTE" | "MEDICO";
 
 export default function TelaCadastrarSe({
-  aoVoltar,
-}: PropriedadesTelaCadastrarSe) {
+                                          aoVoltar,
+                                        }: PropriedadesTelaCadastrarSe) {
   const [tipoDeCadastro, definirTipoDeCadastro] =
-    useState<TipoDeCadastro>("PACIENTE");
+      useState<TipoDeCadastro>("PACIENTE");
   const [nome, definirNome] = useState("");
   const [email, definirEmail] = useState("");
   const [senha, definirSenha] = useState("");
@@ -22,7 +24,7 @@ export default function TelaCadastrarSe({
   const [planoSaude, definirPlanoSaude] = useState("");
   const [especialidade, definirEspecialidade] = useState("");
   const [valorConsultaParticular, definirValorConsultaParticular] =
-    useState("");
+      useState("");
   const [erro, definirErro] = useState<string | null>(null);
   const [sucesso, definirSucesso] = useState<string | null>(null);
   const [salvando, definirSalvando] = useState(false);
@@ -49,7 +51,7 @@ export default function TelaCadastrarSe({
     definirSalvando(true);
 
     const corpoDaRequisicao: CadastroRequest = ehMedico
-      ? {
+        ? {
           nome,
           email,
           senha,
@@ -57,7 +59,7 @@ export default function TelaCadastrarSe({
           especialidade: especialidadeSelecionada,
           valorConsultaParticular: Number(valorConsultaParticular),
         }
-      : {
+        : {
           nome,
           email,
           senha,
@@ -70,16 +72,16 @@ export default function TelaCadastrarSe({
       await cadastrarUsuario(corpoDaRequisicao);
 
       definirSucesso(
-        ehMedico
-          ? "Médico cadastrado com sucesso. Faça login para continuar."
-          : "Cadastro realizado com sucesso. Faça login para continuar.",
+          ehMedico
+              ? "Médico cadastrado com sucesso. Faça login para continuar."
+              : "Cadastro realizado com sucesso. Faça login para continuar.",
       );
       limparFormulario();
     } catch (erro) {
       definirErro(
-        erro instanceof ErroApi
-          ? erro.message
-          : "Não foi possível cadastrar. Tente novamente.",
+          erro instanceof ErroApi
+              ? erro.message
+              : "Não foi possível cadastrar. Tente novamente.",
       );
     } finally {
       definirSalvando(false);
@@ -87,153 +89,157 @@ export default function TelaCadastrarSe({
   }
 
   return (
-    <main className="pagina">
-      <h1>Cadastrar-se</h1>
-
-      <button type="button" className="botao" onClick={aoVoltar}>
-        Voltar para login
-      </button>
-
-      {erro && (
-        <p className="alerta alerta--erro">{erro}</p>
-      )}
-      {sucesso && (
-        <p className="alerta alerta--sucesso">{sucesso}</p>
-      )}
-
-      <form
-        onSubmit={aoEnviarCadastro}
-        noValidate
-        className="formulario formulario--estreito"
+      <PainelAuth
+          boasVindas="Bem-vindo de volta"
+          textoApoio="Já tem conta? Entre para continuar de onde parou."
+          rotuloAcao="Entrar"
+          aoAcao={aoVoltar}
+          titulo="Crie sua conta"
+          subtitulo="Cadastre seus dados"
       >
-        <label htmlFor="tipo" className="rotulo">
-          Tipo de cadastro
-        </label>
-        <select
-          id="tipo"
-          className="campo campo--bloco"
-          value={tipoDeCadastro}
-          onChange={(evento) =>
-            definirTipoDeCadastro(evento.target.value as TipoDeCadastro)
-          }
-        >
-          <option value="PACIENTE">Paciente</option>
-          <option value="MEDICO">Médico</option>
-        </select>
-
-        <label htmlFor="nome" className="rotulo">
-          Nome
-        </label>
-        <input
-          id="nome"
-          className="campo campo--bloco"
-          value={nome}
-          onChange={(evento) => definirNome(evento.target.value)}
-        />
-
-        <label htmlFor="email" className="rotulo">
-          E-mail
-        </label>
-        <input
-          id="email"
-          type="email"
-          className="campo campo--bloco"
-          value={email}
-          onChange={(evento) => definirEmail(evento.target.value)}
-        />
-
-        <label htmlFor="senha" className="rotulo">
-          Senha
-        </label>
-        <input
-          id="senha"
-          type="password"
-          className="campo campo--bloco"
-          value={senha}
-          onChange={(evento) => definirSenha(evento.target.value)}
-        />
-
-        {ehMedico ? (
-          <>
-            <label htmlFor="especialidade" className="rotulo">
-              Especialidade
-            </label>
-            <select
-              id="especialidade"
-              className="campo campo--bloco"
-              value={especialidadeSelecionada}
-              onChange={(evento) => definirEspecialidade(evento.target.value)}
-            >
-              {especialidades.map((especialidade) => (
-                <option key={especialidade} value={especialidade}>
-                  {especialidade}
-                </option>
-              ))}
-            </select>
-
-            <label htmlFor="valor" className="rotulo">
-              Valor da consulta
-            </label>
-            <input
-              id="valor"
-              type="number"
-              step="0.01"
-              min="0"
-              className="campo campo--bloco"
-              placeholder="Valor da consulta"
-              value={valorConsultaParticular}
-              onChange={(evento) =>
-                definirValorConsultaParticular(evento.target.value)
-              }
-            />
-          </>
-        ) : (
-          <>
-            <label htmlFor="idade" className="rotulo">
-              Idade
-            </label>
-            <input
-              id="idade"
-              type="number"
-              min="1"
-              className="campo campo--bloco"
-              placeholder="Idade"
-              value={idade}
-              onChange={(evento) => definirIdade(evento.target.value)}
-            />
-
-            <label htmlFor="plano" className="rotulo">
-              Plano de saúde
-            </label>
-            <select
-              id="plano"
-              className="campo campo--bloco"
-              value={planoSaude}
-              onChange={(evento) => definirPlanoSaude(evento.target.value)}
-            >
-              <option value="">Sem plano</option>
-              {planosDeSaude.map((planoDeSaude) => (
-                <option key={planoDeSaude} value={planoDeSaude}>
-                  {planoDeSaude}
-                </option>
-              ))}
-            </select>
-          </>
+        {erro && (
+            <p className="auth__alerta auth__alerta--erro" role="alert">
+              {erro}
+            </p>
+        )}
+        {sucesso && (
+            <p className="auth__alerta auth__alerta--sucesso" role="status">
+              {sucesso}
+            </p>
         )}
 
-        <div className="acoes">
-          <button type="submit" className="botao botao--bloco" disabled={salvando}>
-            {salvando ? "Cadastrando..." : "Cadastrar-se"}
-          </button>
-          <button
-            type="button"
-            className="botao botao--bloco"
-            onClick={limparFormulario}
-          >
-            Limpar
-          </button>
-        </div>
-      </form>
-    </main>
+        <form onSubmit={aoEnviarCadastro} noValidate>
+          <div className="auth__tipos" role="group" aria-label="Tipo de cadastro">
+            <button
+                type="button"
+                className="auth__tipo"
+                aria-pressed={!ehMedico}
+                onClick={() => definirTipoDeCadastro("PACIENTE")}
+            >
+              Sou paciente
+            </button>
+            <button
+                type="button"
+                className="auth__tipo"
+                aria-pressed={ehMedico}
+                onClick={() => definirTipoDeCadastro("MEDICO")}
+            >
+              Sou médico
+            </button>
+          </div>
+
+          <CampoAuth id="nome" rotulo="Nome" icone="pessoa">
+            <input
+                id="nome"
+                className="auth-entrada"
+                placeholder="Seu nome completo"
+                value={nome}
+                onChange={(evento) => definirNome(evento.target.value)}
+            />
+          </CampoAuth>
+
+          <CampoAuth id="email" rotulo="E-mail" icone="email">
+            <input
+                id="email"
+                type="email"
+                className="auth-entrada"
+                placeholder="voce@exemplo.com"
+                value={email}
+                onChange={(evento) => definirEmail(evento.target.value)}
+            />
+          </CampoAuth>
+
+          <CampoAuth id="senha" rotulo="Senha" icone="senha">
+            <input
+                id="senha"
+                type="password"
+                className="auth-entrada"
+                placeholder="Crie uma senha"
+                value={senha}
+                onChange={(evento) => definirSenha(evento.target.value)}
+            />
+          </CampoAuth>
+
+          {ehMedico ? (
+              <div className="auth__linha">
+                <CampoAuth id="especialidade" rotulo="Especialidade" icone="especialidade">
+                  <select
+                      id="especialidade"
+                      className="auth-entrada"
+                      value={especialidadeSelecionada}
+                      onChange={(evento) => definirEspecialidade(evento.target.value)}
+                  >
+                    {especialidades.length === 0 && (
+                        <option value="">Nenhuma disponível</option>
+                    )}
+                    {especialidades.map((especialidade) => (
+                        <option key={especialidade} value={especialidade}>
+                          {especialidade}
+                        </option>
+                    ))}
+                  </select>
+                </CampoAuth>
+
+                <CampoAuth id="valor" rotulo="Valor da consulta" icone="valor">
+                  <input
+                      id="valor"
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      className="auth-entrada"
+                      placeholder="0,00"
+                      value={valorConsultaParticular}
+                      onChange={(evento) =>
+                          definirValorConsultaParticular(evento.target.value)
+                      }
+                  />
+                </CampoAuth>
+              </div>
+          ) : (
+              <div className="auth__linha">
+                <CampoAuth id="idade" rotulo="Idade" icone="idade">
+                  <input
+                      id="idade"
+                      type="number"
+                      min="1"
+                      className="auth-entrada"
+                      placeholder="Sua idade"
+                      value={idade}
+                      onChange={(evento) => definirIdade(evento.target.value)}
+                  />
+                </CampoAuth>
+
+                <CampoAuth id="plano" rotulo="Plano de saúde" icone="plano">
+                  <select
+                      id="plano"
+                      className="auth-entrada"
+                      value={planoSaude}
+                      onChange={(evento) => definirPlanoSaude(evento.target.value)}
+                  >
+                    <option value="">Sem plano</option>
+                    {planosDeSaude.map((planoDeSaude) => (
+                        <option key={planoDeSaude} value={planoDeSaude}>
+                          {planoDeSaude}
+                        </option>
+                    ))}
+                  </select>
+                </CampoAuth>
+              </div>
+          )}
+
+          <div className="auth__acoes">
+            <button type="submit" className="auth__botao" disabled={salvando}>
+              {salvando ? "Cadastrando..." : "Cadastrar"}
+            </button>
+            <button
+                type="button"
+                className="auth__botao auth__botao--texto"
+                onClick={limparFormulario}
+            >
+              Limpar
+            </button>
+          </div>
+        </form>
+      </PainelAuth>
   );
 }

@@ -1,6 +1,9 @@
 import { useState } from "react";
+import type { FormEvent } from "react";
 import { ErroApi, login } from "../api";
 import type { Usuario } from "../types";
+import PainelAuth from "../components/PainelAuth";
+import CampoAuth from "../components/CampoAuth";
 
 type PropriedadesTelaLogin = {
   aoEntrar: (usuario: Usuario, token: string) => void;
@@ -8,9 +11,9 @@ type PropriedadesTelaLogin = {
 };
 
 export default function TelaLogin({
-  aoEntrar,
-  aoCadastrarSe,
-}: PropriedadesTelaLogin) {
+                                    aoEntrar,
+                                    aoCadastrarSe,
+                                  }: PropriedadesTelaLogin) {
   const [email, definirEmail] = useState("");
   const [senha, definirSenha] = useState("");
   const [carregando, definirCarregando] = useState(false);
@@ -49,7 +52,7 @@ export default function TelaLogin({
     return valido;
   }
 
-  async function aoEnviarLogin(evento: React.FormEvent) {
+  async function aoEnviarLogin(evento: FormEvent) {
     evento.preventDefault();
     limparValidacao();
 
@@ -74,9 +77,9 @@ export default function TelaLogin({
     } catch (erro) {
       definirMensagemDeFeedback({
         texto:
-          erro instanceof ErroApi
-            ? erro.message
-            : "Erro ao fazer login. Tente novamente.",
+            erro instanceof ErroApi
+                ? erro.message
+                : "Erro ao fazer login. Tente novamente.",
         tipo: "erro",
       });
     } finally {
@@ -85,72 +88,79 @@ export default function TelaLogin({
   }
 
   return (
-    <main className="pagina">
-      <h1>Login</h1>
-
-      {mensagemDeFeedback.texto && (
-        <div
-          role="alert"
-          aria-live="assertive"
-          className={`alerta ${mensagemDeFeedback.tipo === "erro" ? "alerta--erro" : "alerta--sucesso"}`}
-        >
-          {mensagemDeFeedback.texto}
-        </div>
-      )}
-
-      <form onSubmit={aoEnviarLogin} noValidate>
-        <div className="formulario">
-          <label htmlFor="email">E-mail</label>
-          <br />
-          <input
-            id="email"
-            name="email"
-            type="email"
-            value={email}
-            onChange={(evento) => definirEmail(evento.target.value)}
-            required
-            aria-invalid={!!errosDeValidacao.email}
-            className="campo campo--bloco"
-          />
-          {errosDeValidacao.email && (
-            <span className="texto-erro">{errosDeValidacao.email}</span>
-          )}
-        </div>
-
-        <div className="formulario">
-          <label htmlFor="password">Senha</label>
-          <br />
-          <input
-            id="password"
-            name="password"
-            type="password"
-            value={senha}
-            onChange={(evento) => definirSenha(evento.target.value)}
-            required
-            aria-invalid={!!errosDeValidacao.senha}
-            className="campo campo--bloco"
-          />
-          {errosDeValidacao.senha && (
-            <span className="texto-erro">{errosDeValidacao.senha}</span>
-          )}
-        </div>
-
-        <button
-          type="submit"
-          disabled={carregando}
-          className="botao botao--abaixo"
-        >
-          {carregando ? "Entrando..." : "Entrar"}
-        </button>
-      </form>
-
-      <button
-        type="button"
-        onClick={aoCadastrarSe}
-        className="botao botao--topo"
+      <PainelAuth
+          boasVindas="Primeira vez aqui?"
+          textoApoio="Crie sua conta como paciente ou médico em poucos minutos."
+          rotuloAcao="Cadastre-se"
+          aoAcao={aoCadastrarSe}
+          titulo="Entre na sua conta"
+          subtitulo="Use seu e-mail e sua senha"
       >
-        Cadastrar-se
-      </button>
-    </main>
+        {mensagemDeFeedback.texto && (
+            <div
+                role="alert"
+                aria-live="assertive"
+                className={`auth__alerta ${
+                    mensagemDeFeedback.tipo === "erro"
+                        ? "auth__alerta--erro"
+                        : "auth__alerta--sucesso"
+                }`}
+            >
+              {mensagemDeFeedback.texto}
+            </div>
+        )}
+
+        <form onSubmit={aoEnviarLogin} noValidate>
+          <CampoAuth
+              id="email"
+              rotulo="E-mail"
+              icone="email"
+              erro={errosDeValidacao.email}
+          >
+            <input
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder="voce@exemplo.com"
+                value={email}
+                onChange={(evento) => definirEmail(evento.target.value)}
+                required
+                aria-invalid={!!errosDeValidacao.email}
+                aria-describedby={errosDeValidacao.email ? "email-erro" : undefined}
+                className="auth-entrada"
+            />
+          </CampoAuth>
+
+          <CampoAuth
+              id="password"
+              rotulo="Senha"
+              icone="senha"
+              erro={errosDeValidacao.senha}
+          >
+            <input
+                id="password"
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                placeholder="Sua senha"
+                value={senha}
+                onChange={(evento) => definirSenha(evento.target.value)}
+                required
+                aria-invalid={!!errosDeValidacao.senha}
+                aria-describedby={
+                  errosDeValidacao.senha ? "password-erro" : undefined
+                }
+                className="auth-entrada"
+            />
+          </CampoAuth>
+
+          <div className="auth__acoes">
+            <button type="submit" disabled={carregando} className="auth__botao">
+              {carregando ? "Entrando..." : "Entrar"}
+            </button>
+          </div>
+        </form>
+      </PainelAuth>
   );
 }

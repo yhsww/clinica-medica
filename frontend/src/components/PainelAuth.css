@@ -1,0 +1,341 @@
+body:has(.auth) {
+    background: #e6ddf3;
+}
+
+.auth {
+    --indigo: #170a4a;
+    --indigo-claro: #2c1a7a;
+    --amarelo: #ffd000;
+    --ouro: #e0a94a;
+    --campo: #eeebf6;
+    --erro: #b3261e;
+    --ok: #1f6b4a;
+
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    padding: 32px 16px;
+    overflow: hidden;
+    color: var(--indigo);
+}
+
+.auth::before,
+.auth::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.auth::before {
+    top: -120px;
+    right: -100px;
+    width: 340px;
+    height: 340px;
+    background: var(--amarelo);
+}
+
+.auth::after {
+    bottom: -100px;
+    left: -90px;
+    width: 260px;
+    height: 260px;
+    background: var(--ouro);
+}
+
+.auth__cartao {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    width: min(920px, 100%);
+    overflow: hidden;
+    background: #fff;
+    border-radius: 28px;
+    box-shadow: 0 30px 60px -20px rgba(23, 10, 74, 0.4);
+}
+
+.auth__lateral {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 40px 36px;
+    overflow: hidden;
+    background: var(--indigo);
+    color: #fff;
+}
+
+.auth__lateral::before,
+.auth__lateral::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+}
+
+.auth__lateral::before {
+    right: -60px;
+    bottom: -60px;
+    width: 190px;
+    height: 190px;
+    background: var(--ouro);
+}
+
+.auth__lateral::after {
+    bottom: 34px;
+    left: 30px;
+    width: 64px;
+    height: 64px;
+    background: var(--amarelo);
+}
+
+.auth__lateral > * {
+    position: relative;
+    z-index: 1;
+}
+
+.auth__marca {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 48px;
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.auth__lateral h2 {
+    margin: 0;
+    font-size: 1.9rem;
+    line-height: 1.15;
+}
+
+.auth__lateral p {
+    margin: 0;
+    max-width: 26ch;
+    opacity: 0.85;
+}
+
+.auth__acao {
+    align-self: flex-start;
+    margin-top: 8px;
+    padding: 12px 36px;
+    border: 2px solid var(--amarelo);
+    border-radius: 999px;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.auth__acao:hover {
+    background: var(--amarelo);
+    color: var(--indigo);
+}
+
+.auth__formulario {
+    padding: 40px 48px 36px;
+}
+
+.auth__formulario h1 {
+    margin: 0;
+    text-align: center;
+    font-size: 1.7rem;
+}
+
+.auth__subtitulo {
+    margin: 6px 0 0;
+    text-align: center;
+    opacity: 0.65;
+}
+
+.auth__tipos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 22px;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--campo);
+}
+
+.auth__tipo {
+    padding: 10px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--indigo);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.auth__tipo[aria-pressed="true"] {
+    background: var(--indigo);
+    color: #fff;
+}
+
+.auth-campo {
+    margin-top: 14px;
+}
+
+.auth-campo label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.auth-campo__caixa {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    background: var(--campo);
+    transition: border-color 0.15s, background 0.15s;
+}
+
+.auth-campo__caixa:focus-within {
+    border-color: var(--indigo);
+    background: #fff;
+}
+
+.auth-campo__icone {
+    display: flex;
+    flex: none;
+    opacity: 0.7;
+}
+
+.auth-entrada {
+    flex: 1;
+    min-width: 0;
+    padding: 13px 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--indigo);
+    font: inherit;
+}
+
+.auth-entrada::placeholder {
+    color: rgba(23, 10, 74, 0.45);
+}
+
+.auth__linha {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 12px;
+}
+
+.auth__acoes {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 26px;
+}
+
+.auth__botao {
+    padding: 14px 44px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--indigo);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.auth__botao:hover {
+    background: var(--indigo-claro);
+}
+
+.auth__botao:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.auth__botao--texto {
+    padding: 14px 8px;
+    background: transparent;
+    color: var(--indigo);
+    text-decoration: underline;
+    text-decoration-color: var(--amarelo);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 4px;
+}
+
+.auth__botao--texto:hover {
+    background: transparent;
+}
+
+.auth__alerta {
+    margin: 16px 0 0;
+    padding: 12px 16px;
+    border-left: 8px solid;
+    border-radius: 12px;
+}
+
+.auth__alerta--erro {
+    border-color: var(--erro);
+    background: #fbe9e7;
+}
+
+.auth__alerta--sucesso {
+    border-color: var(--ok);
+    background: #e3f1e9;
+}
+
+.auth__acao:focus-visible,
+.auth__tipo:focus-visible,
+.auth__botao:focus-visible {
+    outline: 3px solid var(--amarelo);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px var(--indigo);
+}
+
+@media (max-width: 760px) {
+    .auth__cartao {
+        grid-template-columns: 1fr;
+    }
+
+    .auth__lateral {
+        padding: 28px 24px 32px;
+    }
+
+    .auth__marca {
+        margin-bottom: 16px;
+    }
+
+    .auth__lateral::after {
+        display: none;
+    }
+
+    .auth__formulario {
+        padding: 28px 22px 32px;
+    }
+}
+
+@media (max-width: 480px) {
+    .auth__linha {
+        grid-template-columns: 1fr;
+    }
+
+    .auth__acoes {
+        flex-direction: column-reverse;
+    }
+}
+
+.auth-campo__caixa:has([aria-invalid="true"]) {
+    border-color: var(--erro);
+}
+
+.auth-campo__erro {
+    display: block;
+    margin-top: 6px;
+    color: var(--erro);
+    font-size: 0.82rem;
+    font-weight: 600;
+}

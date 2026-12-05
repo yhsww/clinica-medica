@@ -6,6 +6,7 @@ import TelaPaciente from './pages/HomePaciente'
 import TelaMedico from './pages/HomeMedico'
 import TelaCadastrarSe from './pages/CadastrarSe'
 import type { Usuario } from './types'
+import './pages/paginas.css'
 
 type Tela = 'inicio' | 'login' | 'cadastrar'
 
@@ -29,6 +30,7 @@ function carregarAutenticacao(): EstadoAutenticacao {
 
     const dados = JSON.parse(dadosBrutos)
     const usuario: Usuario = {
+      id: dados.id,
       nome: dados.nome ?? dados.name,
       email: dados.email,
       papel: (dados.papel ?? dados.role) as Usuario['papel'],
@@ -84,7 +86,7 @@ function App() {
   }
 
   if (tela === 'cadastrar') {
-    return <TelaCadastrarSe aoVoltar={() => irPara('inicio')} />
+    return <TelaCadastrarSe aoVoltar={() => irPara('login')} />
   }
 
   if (tela === 'login') {

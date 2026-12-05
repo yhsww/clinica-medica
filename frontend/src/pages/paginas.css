@@ -1,0 +1,374 @@
+:root {
+    --indigo: #170a4a;
+    --indigo-claro: #2c1a7a;
+    --amarelo: #ffd000;
+    --ouro: #e0a94a;
+    --areia: #f2d48a;
+    --lilas: #d9cceb;
+    --verde: #bfdccb;
+    --campo: #eeebf6;
+    --linha: #d9d4e8;
+    --erro: #b3261e;
+    --ok: #1f6b4a;
+    --sombra: 0 24px 48px -28px rgba(23, 10, 74, 0.45);
+}
+
+body:has(.pagina) {
+    background: #f1ecf9;
+    color: var(--indigo);
+}
+
+.topo {
+    position: sticky;
+    top: 16px;
+    z-index: 5;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: min(1080px, calc(100% - 32px));
+    margin: 16px auto 0;
+    padding: 10px 14px 10px 24px;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 14px 30px -16px rgba(23, 10, 74, 0.45);
+    color: var(--indigo);
+}
+
+.topo__marca {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.topo__usuario {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    text-align: right;
+}
+
+.topo__usuario strong {
+    display: block;
+}
+
+.topo__usuario small {
+    display: block;
+    opacity: 0.7;
+}
+
+.pagina {
+    width: min(1080px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 32px 0 72px;
+    color: var(--indigo);
+}
+
+.pagina h1 {
+    margin: 0 0 20px;
+    font-size: 1.9rem;
+    line-height: 1.15;
+}
+
+.pagina h1::before {
+    content: "";
+    display: block;
+    width: 44px;
+    height: 22px;
+    margin-bottom: 12px;
+    background:
+            radial-gradient(circle at 11px 11px, var(--amarelo) 10.5px, transparent 11px),
+            radial-gradient(circle at 33px 11px, var(--ouro) 10.5px, transparent 11px);
+}
+
+.pagina h2,
+.pagina h3 {
+    margin: 0 0 8px;
+}
+
+.botao {
+    display: inline-block;
+    padding: 10px 24px;
+    border: 2px solid var(--indigo);
+    border-radius: 999px;
+    background: var(--indigo);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.botao:hover {
+    background: var(--indigo-claro);
+}
+
+.botao:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.botao--claro,
+.botao--contorno,
+.botao--abaixo {
+    background: transparent;
+    color: var(--indigo);
+}
+
+.botao--claro:hover,
+.botao--contorno:hover,
+.botao--abaixo:hover {
+    background: var(--amarelo);
+}
+
+.botao--abaixo {
+    margin: 8px 0 20px;
+}
+
+.botao--bloco {
+    width: 100%;
+}
+
+.botao:focus-visible,
+.aba:focus-visible,
+.link-acao:focus-visible,
+.campo:focus-visible {
+    outline: 3px solid var(--amarelo);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px var(--indigo);
+}
+
+.cartao,
+.bloco {
+    margin: 24px 0;
+    padding: 24px 28px;
+    overflow-x: auto;
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: var(--sombra);
+}
+
+.cartao--fila {
+    border-top: 6px solid var(--amarelo);
+}
+
+.cartao--avaliacoes {
+    border-top: 6px solid var(--verde);
+}
+
+.vazio {
+    margin: 24px 0;
+    padding: 20px 24px;
+    border: 2px dashed var(--lilas);
+    border-radius: 22px;
+}
+
+.lista-limpa,
+.fila {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fila li {
+    display: grid;
+    grid-template-columns: 44px 1fr auto;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 0;
+    border-top: 1px dashed var(--linha);
+}
+
+.fila__posicao {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--areia);
+    font-weight: 700;
+}
+
+.fila__posicao--proximo {
+    background: var(--amarelo);
+}
+
+.fila__hora {
+    font-size: 0.9rem;
+    opacity: 0.75;
+}
+
+.item-avaliacao {
+    padding: 16px 0;
+    border-top: 1px solid var(--linha);
+}
+
+.texto-sucesso {
+    margin: 0;
+    color: var(--ok);
+    font-weight: 700;
+}
+
+.nota-avaliacao {
+    margin-top: 12px;
+}
+
+.link-acao {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--indigo);
+    font: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--amarelo);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.formulario--estreito {
+    max-width: 440px;
+}
+
+.rotulo {
+    display: block;
+    margin: 14px 0 6px;
+    font-weight: 600;
+}
+
+.campo,
+.bloco :where(input, select, textarea) {
+    padding: 10px 14px;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    background: var(--campo);
+    color: var(--indigo);
+    font: inherit;
+}
+
+.bloco :where(input, select, textarea):focus {
+    border-color: var(--indigo);
+    outline: none;
+    background: #fff;
+}
+
+.campo--bloco {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.acoes {
+    display: flex;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.alerta {
+    margin: 16px 0;
+    padding: 12px 16px;
+    border-left: 8px solid;
+    border-radius: 12px;
+}
+
+.alerta--erro {
+    background: #fbe9e7;
+    border-color: var(--erro);
+}
+
+.alerta--sucesso {
+    background: #e3f1e9;
+    border-color: var(--ok);
+}
+
+.abas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.aba {
+    padding: 8px 18px;
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--indigo);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.aba:hover {
+    background: var(--areia);
+}
+
+.aba--ativa,
+.aba--ativa:hover {
+    background: var(--indigo);
+    color: #fff;
+}
+
+.bloco table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.bloco th {
+    padding: 10px;
+    background: var(--campo);
+    text-align: left;
+}
+
+.bloco td {
+    padding: 10px;
+    border-bottom: 1px solid var(--linha);
+}
+
+.bloco :where(button):not(.botao) {
+    padding: 6px 14px;
+    border: 2px solid var(--indigo);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--indigo);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.bloco :where(button):not(.botao):hover {
+    background: var(--amarelo);
+}
+
+@media (max-width: 600px) {
+    .topo {
+        padding-left: 16px;
+    }
+
+    .topo__usuario small {
+        display: none;
+    }
+
+    .pagina {
+        padding: 20px 0 56px;
+    }
+
+    .cartao,
+    .bloco {
+        padding: 20px 18px;
+    }
+
+    .acoes {
+        flex-direction: column;
+    }
+
+    .fila li {
+        grid-template-columns: 44px 1fr;
+    }
+
+    .fila__hora {
+        grid-column: 2;
+    }
+}

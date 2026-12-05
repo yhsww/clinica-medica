@@ -1,4 +1,5 @@
 import ConsultasDoUsuario from "../components/ConsultasDoUsuario";
+import Topo from "../components/topo";
 import type { Usuario } from "../types";
 import { useEffect, useState } from "react";
 import AvaliacaoForm from "../components/AvaliacaoForm";
@@ -19,12 +20,12 @@ type PropriedadesTelaPaciente = {
 };
 
 export default function TelaPaciente({
-  usuario,
-  aoSair,
-}: PropriedadesTelaPaciente) {
+                                       usuario,
+                                       aoSair,
+                                     }: PropriedadesTelaPaciente) {
   const [carregando, definirCarregando] = useState(true);
   const [consultasRealizadas, definirConsultasRealizadas] = useState<
-    ConsultaRealizada[]
+      ConsultaRealizada[]
   >([]);
   const [chaveAtualizacao, definirChaveAtualizacao] = useState(0);
 
@@ -35,12 +36,12 @@ export default function TelaPaciente({
         const todasConsultas = await listarConsultasRealizadas();
 
         const minhasConsultas = todasConsultas
-          .filter((consulta) => consulta.pacienteId === usuario.id)
-          .map((consulta) => ({
-            id: consulta.id,
-            medicoNome: consulta.medicoNome ?? "",
-            jaAvaliada: false,
-          }));
+            .filter((consulta) => consulta.pacienteId === usuario.id)
+            .map((consulta) => ({
+              id: consulta.id,
+              medicoNome: consulta.medicoNome ?? "",
+              jaAvaliada: false,
+            }));
 
         const consultasComStatus: ConsultaRealizada[] = [];
         for (const consulta of minhasConsultas) {
@@ -68,69 +69,61 @@ export default function TelaPaciente({
     definirChaveAtualizacao((chaveAtual) => chaveAtual + 1);
   }
 
+  const pendentes = consultasRealizadas.filter((c) => !c.jaAvaliada);
+
   return (
-    <main className="pagina">
-      <h1>Home - Paciente</h1>
-      <p>
-        Bem-vindo, <strong>{usuario.nome}</strong>
-      </p>
-      <button
-        onClick={aoSair}
-        className="botao botao--abaixo"
-      >
-        Sair
-      </button>
-      <ConsultasDoUsuario usuario={usuario} />
+      <>
+        <Topo usuario={usuario} aoSair={aoSair} />
 
-      {carregando ? (
-        <p>Carregando...</p>
-      ) : consultasRealizadas.length > 0 ? (
-        <div className="cartao cartao--avaliacoes">
-          <h3>Você tem consulta(s) realizada(s).</h3>
-          <p>Seja bem-vindo(a) à página de avaliações.</p>
+        <main className="pagina">
+          <h1>Painel do paciente</h1>
 
-          {consultasRealizadas.some((c) => !c.jaAvaliada) ? (
-            consultasRealizadas
-              .filter((c) => !c.jaAvaliada)
-              .map((c) => (
-                <div key={c.id} className="item-avaliacao">
-                  <p>
-                    <strong>{c.medicoNome}</strong> - Você pode avaliar esta
-                    consulta
-                  </p>
-                  <AvaliacaoForm
-                    consultaId={c.id}
-                    nomeMedico={c.medicoNome}
-                    onSubmitSuccess={tentarRefetch}
-                  />
-                </div>
-              ))
+          <ConsultasDoUsuario usuario={usuario} />
+
+          {carregando ? (
+              <p>Carregando...</p>
+          ) : consultasRealizadas.length > 0 ? (
+              <section className="cartao cartao--avaliacoes">
+                <h2>Avaliar consultas</h2>
+
+                {pendentes.length > 0 ? (
+                    <>
+                      <p>Conte como foi o seu atendimento.</p>
+                      {pendentes.map((c) => (
+                          <div key={c.id} className="item-avaliacao">
+                            <p>
+                              <strong>{c.medicoNome}</strong>
+                            </p>
+                            <AvaliacaoForm
+                                consultaId={c.id}
+                                nomeMedico={c.medicoNome}
+                                onSubmitSuccess={tentarRefetch}
+                            />
+                          </div>
+                      ))}
+                    </>
+                ) : (
+                    <p className="texto-sucesso">
+                      Todas as suas consultas já foram avaliadas. Obrigado!
+                    </p>
+                )}
+              </section>
           ) : (
-            <p>Todas as suas consultas já foram avaliadas. Obrigado!</p>
+              <section className="cartao cartao--avaliacoes">
+                <h2>Avaliações</h2>
+                <p>Você ainda não tem consultas realizadas para avaliar.</p>
+                <p className="nota-avaliacao">
+                  <button
+                      type="button"
+                      className="link-acao"
+                      onClick={() => window.location.reload()}
+                  >
+                    Avaliar a clínica
+                  </button>
+                </p>
+              </section>
           )}
-
-          {consultasRealizadas.length > 0 &&
-          !consultasRealizadas.some((c) => !c.jaAvaliada) ? (
-            <p className="texto-sucesso">
-              Todas as suas consultas já foram avaliadas.
-            </p>
-          ) : null}
-        </div>
-      ) : (
-        <div className="cartao cartao--avaliacoes">
-          <h3>Você tem consulta(s) realizada(s).</h3>
-          <p>Seja bem-vindo(a) à página de avaliações.</p>
-          <p className="nota-avaliacao">
-            <a
-              href="javascript:void(0)"
-              onClick={() => window.location.reload()}
-              className="link-acao"
-            >
-              Avaliar a clínica
-            </a>
-          </p>
-        </div>
-      )}
-    </main>
+        </main>
+      </>
   );
 }

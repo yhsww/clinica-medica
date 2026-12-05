@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Usuario } from "../types";
+import Topo from "../components/topo";
 import AdminConsultas from "./admin/AdminConsultas";
 import AdminListaDeEspera from "./admin/AdminListaDeEspera";
 import AdminContas from "./admin/AdminContas";
@@ -8,34 +9,73 @@ import AdminPacientes from "./admin/AdminPacientes";
 import AdminRelatorios from "./admin/AdminRelatorios";
 
 type PropriedadesTelaAdmin = {
-  usuario: Usuario;
-  aoSair: () => void;
+    usuario: Usuario;
+    aoSair: () => void;
 };
 
+type Aba =
+    | "medicos"
+    | "pacientes"
+    | "espera"
+    | "consultas"
+    | "contas"
+    | "relatorios";
+
+const ABAS: { id: Aba; rotulo: string }[] = [
+    { id: "medicos", rotulo: "Médicos" },
+    { id: "pacientes", rotulo: "Pacientes" },
+    { id: "espera", rotulo: "Lista de espera" },
+    { id: "consultas", rotulo: "Consultas" },
+    { id: "contas", rotulo: "Contas" },
+    { id: "relatorios", rotulo: "Relatórios" },
+];
+
 export default function TelaAdmin({ usuario, aoSair }: PropriedadesTelaAdmin) {
-  const [contadorAlteracoesConsultas, definirContadorAlteracoesConsultas] =
-    useState(0);
+    const [abaAtiva, definirAbaAtiva] = useState<Aba>("medicos");
+    const [contadorAlteracoesConsultas, definirContadorAlteracoesConsultas] =
+        useState(0);
 
-  return (
-    <main className="pagina">
-      <h1>Home - Admin</h1>
-      <p>
-        Bem-vindo, <strong>{usuario.nome}</strong> ({usuario.papel})
-      </p>
-      <button onClick={aoSair} className="botao botao--abaixo">
-        Sair
-      </button>
+    return (
+        <>
+            <Topo usuario={usuario} aoSair={aoSair} />
 
-      <AdminMedicos />
-      <AdminPacientes />
-      <AdminListaDeEspera />
-      <AdminConsultas
-        aoAlterar={() =>
-          definirContadorAlteracoesConsultas((valorAtual) => valorAtual + 1)
-        }
-      />
-      <AdminContas contadorAlteracoesConsultas={contadorAlteracoesConsultas} />
-      <AdminRelatorios />
-    </main>
-  );
+            <main className="pagina">
+                <h1>Painel da administração</h1>
+
+                <div className="abas" role="tablist" aria-label="Áreas da administração">
+                    {ABAS.map((aba) => (
+                        <button
+                            key={aba.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={abaAtiva === aba.id}
+                            className={`aba${abaAtiva === aba.id ? " aba--ativa" : ""}`}
+                            onClick={() => definirAbaAtiva(aba.id)}
+                        >
+                            {aba.rotulo}
+                        </button>
+                    ))}
+                </div>
+
+                <section className="bloco" role="tabpanel">
+                    {abaAtiva === "medicos" && <AdminMedicos />}
+                    {abaAtiva === "pacientes" && <AdminPacientes />}
+                    {abaAtiva === "espera" && <AdminListaDeEspera />}
+                    {abaAtiva === "consultas" && (
+                        <AdminConsultas
+                            aoAlterar={() =>
+                                definirContadorAlteracoesConsultas((valorAtual) => valorAtual + 1)
+                            }
+                        />
+                    )}
+                    {abaAtiva === "contas" && (
+                        <AdminContas
+                            contadorAlteracoesConsultas={contadorAlteracoesConsultas}
+                        />
+                    )}
+                    {abaAtiva === "relatorios" && <AdminRelatorios />}
+                </section>
+            </main>
+        </>
+    );
 }
