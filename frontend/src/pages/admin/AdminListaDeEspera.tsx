@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { requisicaoApi } from "../../api";
 
 type ListaDeEspera = {
@@ -40,10 +40,11 @@ export default function AdminListaDeEspera() {
     }
   }
 
-  async function carregarListaEspera() {
+  // Sem filtro completo, o admin vê todas as filas
+  const carregarListaEspera = useCallback(async () => {
     definirErro(null);
     try {
-      let caminho = "/lista-espera/minha";
+      let caminho = "/lista-espera";
       if (medicoSelecionado != null && dataSelecionada.length > 0) {
         caminho = `/lista-espera?medicoId=${medicoSelecionado}&data=${dataSelecionada}`;
       }
@@ -53,7 +54,7 @@ export default function AdminListaDeEspera() {
     } catch {
       definirErro("Não foi possível carregar a lista de espera.");
     }
-  }
+  }, [medicoSelecionado, dataSelecionada]);
 
   useEffect(() => {
     async function inicializar() {
@@ -64,7 +65,7 @@ export default function AdminListaDeEspera() {
     }
 
     inicializar();
-  }, [medicoSelecionado, dataSelecionada]);
+  }, [carregarListaEspera]);
 
   async function excluirDaLista(id: number) {
     if (!window.confirm("Remover esta entrada da lista de espera?")) return;

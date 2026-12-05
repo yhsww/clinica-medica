@@ -14,7 +14,9 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -53,18 +55,42 @@ public class ListaDeEsperaController {
         return ResponseEntity.ok(dtos);
     }
 
-    /** Fila de um médico num dia (ex.: ?medicoId=1&data=2026-12-07). */
+    /**
+     * Fila de um médico num dia (ex.: ?medicoId=1&data=2026-12-07). Sem
+     * filtros, o administrador recebe todas as filas.
+     */
     @GetMapping
     public ResponseEntity<List<ListaDeEsperaDTO>> porMedicoEData(
-        @RequestParam Long medicoId,
-        @RequestParam @DateTimeFormat(
+        @RequestParam(required = false) Long medicoId,
+        @RequestParam(required = false) @DateTimeFormat(
             iso = DateTimeFormat.ISO.DATE
         ) LocalDate data,
         Authentication autenticacao
     ) {
+        boolean admin = UsuarioAutenticado.temPapel(autenticacao, Papel.ADMIN);
+
+        if (medicoId == null && data == null) {
+            if (!admin) {
+                throw new AccessDeniedException(
+                    "Apenas administradores podem ver todas as filas."
+                );
+            }
+            return ResponseEntity.ok(
+                listaDeEsperaService
+                    .listarTodas()
+                    .stream()
+                    .map(this::toDto)
+                    .toList()
+            );
+        }
+        if (medicoId == null || data == null) {
+            throw new IllegalArgumentException(
+                "Informe o médico e a data para filtrar a lista de espera."
+            );
+        }
+
         Medico medico = medicoService.buscarPorId(medicoId);
 
-        boolean admin = UsuarioAutenticado.temPapel(autenticacao, Papel.ADMIN);
         boolean medicoDono =
             UsuarioAutenticado.temPapel(autenticacao, Papel.MEDICO) &&
             medico.getEmail().equalsIgnoreCase(autenticacao.getName());
@@ -82,6 +108,22 @@ public class ListaDeEsperaController {
             .toList();
 
         return ResponseEntity.ok(dtos);
+    }
+
+    /** O administrador tira um paciente da fila (a fila é reposicionada). */
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> remover(
+        @PathVariable Long id,
+        Authentication autenticacao
+    ) {
+        if (!UsuarioAutenticado.temPapel(autenticacao, Papel.ADMIN)) {
+            throw new AccessDeniedException(
+                "Apenas administradores podem remover entradas da lista de espera."
+            );
+        }
+
+        listaDeEsperaService.remover(id);
+        return ResponseEntity.noContent().build();
     }
 
     private ListaDeEsperaDTO toDto(ListaDeEspera entrada) {

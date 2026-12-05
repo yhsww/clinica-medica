@@ -72,28 +72,18 @@ public class ConsultaController {
         );
     }
 
+    /** Consultas realizadas do usuário logado, com o mesmo filtro por papel. */
     @GetMapping("/realizadas")
     public ResponseEntity<List<ConsultaDTO>> realizadas(
         Authentication autenticacao
     ) {
-        List<Consulta> consultas;
-
-        if (temPapel(autenticacao, "ADMIN")) {
-            consultas = consultaService.listarTodos();
-        } else {
-            consultas = consultaService.listarPorPaciente(
-                pacienteService.buscarPorEmail(autenticacao.getName())
-            );
-        }
-
-        List<Consulta> realizadas = consultas
+        List<ConsultaDTO> realizadas = minhas(autenticacao)
+            .getBody()
             .stream()
-            .filter(c -> c.getEstado() == EstadoDaConsulta.REALIZADA)
+            .filter(c -> c.estado() == EstadoDaConsulta.REALIZADA)
             .collect(Collectors.toList());
 
-        return ResponseEntity.ok(
-            realizadas.stream().map(this::toDto).collect(Collectors.toList())
-        );
+        return ResponseEntity.ok(realizadas);
     }
 
     @GetMapping("/{id}")
