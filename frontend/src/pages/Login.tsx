@@ -1,102 +1,105 @@
-import { useState } from 'react'
-import { BASE_API, lerErro } from '../api'
-import type { Usuario } from '../types'
+import { useState } from "react";
+import { ErroApi, login } from "../api";
+import type { Usuario } from "../types";
 
 type PropriedadesTelaLogin = {
-  aoEntrar: (usuario: Usuario) => void
-  aoCadastrarSe: () => void
-}
+  aoEntrar: (usuario: Usuario, token: string) => void;
+  aoCadastrarSe: () => void;
+};
 
-export default function TelaLogin({ aoEntrar, aoCadastrarSe }: PropriedadesTelaLogin) {
-  const [email, definirEmail] = useState('')
-  const [senha, definirSenha] = useState('')
-  const [carregando, definirCarregando] = useState(false)
-  const [erros, definirErros] = useState<{ email?: string; senha?: string }>({})
-  const [mensagem, definirMensagem] = useState({
-    texto: '',
-    tipo: null as 'sucesso' | 'erro' | null,
-  })
+export default function TelaLogin({
+  aoEntrar,
+  aoCadastrarSe,
+}: PropriedadesTelaLogin) {
+  const [email, definirEmail] = useState("");
+  const [senha, definirSenha] = useState("");
+  const [carregando, definirCarregando] = useState(false);
+  const [errosDeValidacao, definirErrosDeValidacao] = useState<{
+    email?: string;
+    senha?: string;
+  }>({});
+  const [mensagemDeFeedback, definirMensagemDeFeedback] = useState({
+    texto: "",
+    tipo: null as "sucesso" | "erro" | null,
+  });
 
-  function limparErros() {
-    definirErros({})
-    definirMensagem({ texto: '', tipo: null })
+  function limparValidacao() {
+    definirErrosDeValidacao({});
+    definirMensagemDeFeedback({ texto: "", tipo: null });
   }
 
-  function validar(): boolean {
-    const proximosErros: { email?: string; senha?: string } = {}
-    let valido = true
+  function validarFormulario(): boolean {
+    const novosErrosDeValidacao: { email?: string; senha?: string } = {};
+    let valido = true;
 
     if (!email.trim()) {
-      proximosErros.email = 'Informe o e-mail.'
-      valido = false
+      novosErrosDeValidacao.email = "Informe o e-mail.";
+      valido = false;
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      proximosErros.email = 'E-mail inválido.'
-      valido = false
+      novosErrosDeValidacao.email = "E-mail inválido.";
+      valido = false;
     }
 
     if (!senha) {
-      proximosErros.senha = 'Informe a senha.'
-      valido = false
+      novosErrosDeValidacao.senha = "Informe a senha.";
+      valido = false;
     }
 
-    definirErros(proximosErros)
-    return valido
+    definirErrosDeValidacao(novosErrosDeValidacao);
+    return valido;
   }
 
-  async function aoEnviar(evento: React.FormEvent) {
-    evento.preventDefault()
-    limparErros()
+  async function aoEnviarLogin(evento: React.FormEvent) {
+    evento.preventDefault();
+    limparValidacao();
 
-    if (!validar()) {
-      return
+    if (!validarFormulario()) {
+      return;
     }
 
-    definirCarregando(true)
+    definirCarregando(true);
     try {
-      const resposta = await fetch(`${BASE_API}/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, senha }),
-      })
-
-      if (!resposta.ok) {
-        definirMensagem({
-          texto: await lerErro(resposta, 'E-mail ou senha incorretos.'),
-          tipo: 'erro',
-        })
-        return
+      const dadosDaResposta = await login(email, senha);
+      if (!dadosDaResposta.token) {
+        throw new Error("Token não recebido.");
       }
 
-      const dados = await resposta.json()
       const usuario: Usuario = {
-        nome: dados.nome,
-        email: dados.email,
-        papel: dados.papel.toLowerCase() as Usuario['papel'],
-      }
-      localStorage.setItem('user', JSON.stringify(usuario))
-      aoEntrar(usuario)
-    } catch {
-      definirMensagem({
-        texto: 'Erro ao fazer login. Tente novamente.',
-        tipo: 'erro',
-      })
+        id: dadosDaResposta.id,
+        nome: dadosDaResposta.nome,
+        email: dadosDaResposta.email,
+        papel: dadosDaResposta.papel.toLowerCase() as Usuario["papel"],
+      };
+      aoEntrar(usuario, dadosDaResposta.token);
+    } catch (erro) {
+      definirMensagemDeFeedback({
+        texto:
+          erro instanceof ErroApi
+            ? erro.message
+            : "Erro ao fazer login. Tente novamente.",
+        tipo: "erro",
+      });
     } finally {
-      definirCarregando(false)
+      definirCarregando(false);
     }
   }
 
   return (
-    <main>
+    <main className="pagina">
       <h1>Login</h1>
 
-      {mensagem.texto && (
-        <div role="alert" aria-live="assertive" style={{ color: 'red', marginBottom: '1rem' }}>
-          {mensagem.texto}
+      {mensagemDeFeedback.texto && (
+        <div
+          role="alert"
+          aria-live="assertive"
+          className={`alerta ${mensagemDeFeedback.tipo === "erro" ? "alerta--erro" : "alerta--sucesso"}`}
+        >
+          {mensagemDeFeedback.texto}
         </div>
       )}
 
-      <form onSubmit={aoEnviar} noValidate>
-        <div style={{ marginBottom: '1rem' }}>
+      <form onSubmit={aoEnviarLogin} noValidate>
+        <div className="formulario">
           <label htmlFor="email">E-mail</label>
           <br />
           <input
@@ -106,13 +109,15 @@ export default function TelaLogin({ aoEntrar, aoCadastrarSe }: PropriedadesTelaL
             value={email}
             onChange={(evento) => definirEmail(evento.target.value)}
             required
-            aria-invalid={!!erros.email}
-            style={{ width: '100%', padding: '0.5rem', marginTop: '0.25rem' }}
+            aria-invalid={!!errosDeValidacao.email}
+            className="campo campo--bloco"
           />
-          {erros.email && <span style={{ color: 'red' }}>{erros.email}</span>}
+          {errosDeValidacao.email && (
+            <span className="texto-erro">{errosDeValidacao.email}</span>
+          )}
         </div>
 
-        <div style={{ marginBottom: '1rem' }}>
+        <div className="formulario">
           <label htmlFor="password">Senha</label>
           <br />
           <input
@@ -122,24 +127,30 @@ export default function TelaLogin({ aoEntrar, aoCadastrarSe }: PropriedadesTelaL
             value={senha}
             onChange={(evento) => definirSenha(evento.target.value)}
             required
-            aria-invalid={!!erros.senha}
-            style={{ width: '100%', padding: '0.5rem', marginTop: '0.25rem' }}
+            aria-invalid={!!errosDeValidacao.senha}
+            className="campo campo--bloco"
           />
-          {erros.senha && <span style={{ color: 'red' }}>{erros.senha}</span>}
+          {errosDeValidacao.senha && (
+            <span className="texto-erro">{errosDeValidacao.senha}</span>
+          )}
         </div>
 
-        <button type="submit" disabled={carregando} style={{ padding: '0.5rem 1rem', cursor: 'pointer' }}>
-          {carregando ? 'Entrando...' : 'Entrar'}
+        <button
+          type="submit"
+          disabled={carregando}
+          className="botao botao--abaixo"
+        >
+          {carregando ? "Entrando..." : "Entrar"}
         </button>
       </form>
 
       <button
         type="button"
         onClick={aoCadastrarSe}
-        style={{ marginTop: '1rem', padding: '0.5rem 1rem', cursor: 'pointer' }}
+        className="botao botao--topo"
       >
         Cadastrar-se
       </button>
     </main>
-  )
+  );
 }

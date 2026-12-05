@@ -1,188 +1,177 @@
-import { useState } from 'react'
-import type { CSSProperties, FormEvent } from 'react'
-import { BASE_API, lerErro } from '../api'
-import { ESPECIALIDADES, PLANOS } from '../constants'
+import { useState } from "react";
+import type { FormEvent } from "react";
+import { ErroApi, cadastrarUsuario } from "../api";
+import type { CadastroRequest } from "../api";
+import { useOpcoesApi } from "../hooks/useOpcoesApi";
 
 type PropriedadesTelaCadastrarSe = {
-  aoVoltar: () => void
-}
+  aoVoltar: () => void;
+};
 
-type Tipo = 'PACIENTE' | 'MEDICO'
+type TipoDeCadastro = "PACIENTE" | "MEDICO";
 
-const estiloRotulo: CSSProperties = {
-  display: 'block',
-  marginTop: '0.75rem',
-  marginBottom: '0.25rem',
-}
+export default function TelaCadastrarSe({
+  aoVoltar,
+}: PropriedadesTelaCadastrarSe) {
+  const [tipoDeCadastro, definirTipoDeCadastro] =
+    useState<TipoDeCadastro>("PACIENTE");
+  const [nome, definirNome] = useState("");
+  const [email, definirEmail] = useState("");
+  const [senha, definirSenha] = useState("");
+  const [idade, definirIdade] = useState("");
+  const [planoSaude, definirPlanoSaude] = useState("");
+  const [especialidade, definirEspecialidade] = useState("");
+  const [valorConsultaParticular, definirValorConsultaParticular] =
+    useState("");
+  const [erro, definirErro] = useState<string | null>(null);
+  const [sucesso, definirSucesso] = useState<string | null>(null);
+  const [salvando, definirSalvando] = useState(false);
 
-const estiloEntrada: CSSProperties = {
-  padding: '0.4rem',
-  border: '1px solid #ccc',
-  borderRadius: '4px',
-  minWidth: '260px',
-}
+  const especialidades = useOpcoesApi("/especialidades");
+  const planosDeSaude = useOpcoesApi("/planos");
+  const ehMedico = tipoDeCadastro === "MEDICO";
+  const especialidadeSelecionada = especialidade || especialidades[0] || "";
 
-const estiloBotao: CSSProperties = {
-  cursor: 'pointer',
-  padding: '0.4rem 0.8rem',
-  marginRight: '0.5rem',
-  marginTop: '1rem',
-}
-
-export default function TelaCadastrarSe({ aoVoltar }: PropriedadesTelaCadastrarSe) {
-  const [tipo, definirTipo] = useState<Tipo>('PACIENTE')
-  const [nome, definirNome] = useState('')
-  const [email, definirEmail] = useState('')
-  const [senha, definirSenha] = useState('')
-  const [idade, definirIdade] = useState('')
-  const [planoSaude, definirPlanoSaude] = useState('')
-  const [especialidade, definirEspecialidade] = useState(ESPECIALIDADES[0])
-  const [valorConsultaParticular, definirValorConsultaParticular] = useState('')
-  const [erro, definirErro] = useState<string | null>(null)
-  const [sucesso, definirSucesso] = useState<string | null>(null)
-  const [salvando, definirSalvando] = useState(false)
-
-  const ehMedico = tipo === 'MEDICO'
-
-  function limpar() {
-    definirNome('')
-    definirEmail('')
-    definirSenha('')
-    definirIdade('')
-    definirPlanoSaude('')
-    definirEspecialidade(ESPECIALIDADES[0])
-    definirValorConsultaParticular('')
+  function limparFormulario() {
+    definirNome("");
+    definirEmail("");
+    definirSenha("");
+    definirIdade("");
+    definirPlanoSaude("");
+    definirEspecialidade("");
+    definirValorConsultaParticular("");
   }
 
-  async function aoEnviar(evento: FormEvent<HTMLFormElement>) {
-    evento.preventDefault()
-    definirErro(null)
-    definirSucesso(null)
-    definirSalvando(true)
+  async function aoEnviarCadastro(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    definirErro(null);
+    definirSucesso(null);
+    definirSalvando(true);
 
-    const corpo = ehMedico
+    const corpoDaRequisicao: CadastroRequest = ehMedico
       ? {
           nome,
           email,
           senha,
-          tipo,
-          especialidade,
+          tipo: "MEDICO",
+          especialidade: especialidadeSelecionada,
           valorConsultaParticular: Number(valorConsultaParticular),
         }
       : {
           nome,
           email,
           senha,
-          tipo,
+          tipo: "PACIENTE",
           idade: Number(idade),
           planoSaude: planoSaude || null,
-        }
+        };
 
     try {
-      const resposta = await fetch(`${BASE_API}/auth/cadastrar`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(corpo),
-      })
-
-      if (!resposta.ok) {
-        definirErro(await lerErro(resposta))
-        return
-      }
+      await cadastrarUsuario(corpoDaRequisicao);
 
       definirSucesso(
         ehMedico
-          ? 'Médico cadastrado com sucesso. Faça login para continuar.'
-          : 'Cadastro realizado com sucesso. Faça login para continuar.',
-      )
-      limpar()
-    } catch {
-      definirErro('Não foi possível cadastrar. Tente novamente.')
+          ? "Médico cadastrado com sucesso. Faça login para continuar."
+          : "Cadastro realizado com sucesso. Faça login para continuar.",
+      );
+      limparFormulario();
+    } catch (erro) {
+      definirErro(
+        erro instanceof ErroApi
+          ? erro.message
+          : "Não foi possível cadastrar. Tente novamente.",
+      );
     } finally {
-      definirSalvando(false)
+      definirSalvando(false);
     }
   }
 
   return (
-    <main style={{ padding: '2rem', fontFamily: 'Arial, sans-serif' }}>
+    <main className="pagina">
       <h1>Cadastrar-se</h1>
 
-      <button type="button" style={estiloBotao} onClick={aoVoltar}>
+      <button type="button" className="botao" onClick={aoVoltar}>
         Voltar para login
       </button>
 
       {erro && (
-        <p style={{ color: 'red', backgroundColor: '#fff0f0', padding: '0.75rem' }}>{erro}</p>
+        <p className="alerta alerta--erro">{erro}</p>
       )}
       {sucesso && (
-        <p style={{ color: 'green', backgroundColor: '#f0fff0', padding: '0.75rem' }}>{sucesso}</p>
+        <p className="alerta alerta--sucesso">{sucesso}</p>
       )}
 
-      <form onSubmit={aoEnviar} noValidate style={{ maxWidth: '420px' }}>
-        <label htmlFor="tipo" style={estiloRotulo}>
+      <form
+        onSubmit={aoEnviarCadastro}
+        noValidate
+        className="formulario formulario--estreito"
+      >
+        <label htmlFor="tipo" className="rotulo">
           Tipo de cadastro
         </label>
         <select
           id="tipo"
-          style={estiloEntrada}
-          value={tipo}
-          onChange={(evento) => definirTipo(evento.target.value as Tipo)}
+          className="campo campo--bloco"
+          value={tipoDeCadastro}
+          onChange={(evento) =>
+            definirTipoDeCadastro(evento.target.value as TipoDeCadastro)
+          }
         >
           <option value="PACIENTE">Paciente</option>
           <option value="MEDICO">Médico</option>
         </select>
 
-        <label htmlFor="nome" style={estiloRotulo}>
+        <label htmlFor="nome" className="rotulo">
           Nome
         </label>
         <input
           id="nome"
-          style={estiloEntrada}
+          className="campo campo--bloco"
           value={nome}
           onChange={(evento) => definirNome(evento.target.value)}
         />
 
-        <label htmlFor="email" style={estiloRotulo}>
+        <label htmlFor="email" className="rotulo">
           E-mail
         </label>
         <input
           id="email"
           type="email"
-          style={estiloEntrada}
+          className="campo campo--bloco"
           value={email}
           onChange={(evento) => definirEmail(evento.target.value)}
         />
 
-        <label htmlFor="senha" style={estiloRotulo}>
+        <label htmlFor="senha" className="rotulo">
           Senha
         </label>
         <input
           id="senha"
           type="password"
-          style={estiloEntrada}
+          className="campo campo--bloco"
           value={senha}
           onChange={(evento) => definirSenha(evento.target.value)}
         />
 
         {ehMedico ? (
           <>
-            <label htmlFor="especialidade" style={estiloRotulo}>
+            <label htmlFor="especialidade" className="rotulo">
               Especialidade
             </label>
             <select
               id="especialidade"
-              style={estiloEntrada}
-              value={especialidade}
+              className="campo campo--bloco"
+              value={especialidadeSelecionada}
               onChange={(evento) => definirEspecialidade(evento.target.value)}
             >
-              {ESPECIALIDADES.map((opcao) => (
-                <option key={opcao} value={opcao}>
-                  {opcao}
+              {especialidades.map((especialidade) => (
+                <option key={especialidade} value={especialidade}>
+                  {especialidade}
                 </option>
               ))}
             </select>
 
-            <label htmlFor="valor" style={estiloRotulo}>
+            <label htmlFor="valor" className="rotulo">
               Valor da consulta
             </label>
             <input
@@ -190,53 +179,61 @@ export default function TelaCadastrarSe({ aoVoltar }: PropriedadesTelaCadastrarS
               type="number"
               step="0.01"
               min="0"
-              style={estiloEntrada}
+              className="campo campo--bloco"
+              placeholder="Valor da consulta"
               value={valorConsultaParticular}
-              onChange={(evento) => definirValorConsultaParticular(evento.target.value)}
+              onChange={(evento) =>
+                definirValorConsultaParticular(evento.target.value)
+              }
             />
           </>
         ) : (
           <>
-            <label htmlFor="idade" style={estiloRotulo}>
+            <label htmlFor="idade" className="rotulo">
               Idade
             </label>
             <input
               id="idade"
               type="number"
               min="1"
-              style={estiloEntrada}
+              className="campo campo--bloco"
+              placeholder="Idade"
               value={idade}
               onChange={(evento) => definirIdade(evento.target.value)}
             />
 
-            <label htmlFor="plano" style={estiloRotulo}>
+            <label htmlFor="plano" className="rotulo">
               Plano de saúde
             </label>
             <select
               id="plano"
-              style={estiloEntrada}
+              className="campo campo--bloco"
               value={planoSaude}
               onChange={(evento) => definirPlanoSaude(evento.target.value)}
             >
               <option value="">Sem plano</option>
-              {PLANOS.map((opcao) => (
-                <option key={opcao} value={opcao}>
-                  {opcao}
+              {planosDeSaude.map((planoDeSaude) => (
+                <option key={planoDeSaude} value={planoDeSaude}>
+                  {planoDeSaude}
                 </option>
               ))}
             </select>
           </>
         )}
 
-        <div>
-          <button type="submit" style={estiloBotao} disabled={salvando}>
-            {salvando ? 'Cadastrando...' : 'Cadastrar-se'}
+        <div className="acoes">
+          <button type="submit" className="botao botao--bloco" disabled={salvando}>
+            {salvando ? "Cadastrando..." : "Cadastrar-se"}
           </button>
-          <button type="button" style={estiloBotao} onClick={limpar}>
+          <button
+            type="button"
+            className="botao botao--bloco"
+            onClick={limparFormulario}
+          >
             Limpar
           </button>
         </div>
       </form>
     </main>
-  )
+  );
 }

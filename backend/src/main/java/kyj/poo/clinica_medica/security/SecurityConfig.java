@@ -10,6 +10,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -20,10 +21,10 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    private final CredencialUserDetailsService userDetailsService;
+    private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    public SecurityConfig(CredencialUserDetailsService userDetailsService) {
-        this.userDetailsService = userDetailsService;
+    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
+        this.jwtAuthenticationFilter = jwtAuthenticationFilter;
     }
 
     @Bean
@@ -79,6 +80,10 @@ public class SecurityConfig {
     ) throws Exception {
         http.cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .csrf(csrf -> csrf.disable())
+            // O console do H2 usa frames; permite frames só do próprio site
+            .headers(headers ->
+                headers.frameOptions(frame -> frame.sameOrigin())
+            )
             .sessionManagement(sm ->
                 sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
@@ -97,15 +102,65 @@ public class SecurityConfig {
                     .permitAll()
                     .requestMatchers(
                         "/api/auth/**",
-                        "/api/medicos",
-                        "/api/medicos/**",
-                        "/api/pacientes",
-                        "/api/pacientes/**",
+                        "/api/planos",
+                        "/api/especialidades",
                         "/login",
                         "/error",
                         "/h2-console/**"
                     )
                     .permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/consultas")
+                    .hasAnyRole("ADMIN", "PACIENTE")
+                    .requestMatchers(
+                        HttpMethod.POST,
+                        "/api/consultas/*/cancelar"
+                    )
+                    .hasAnyRole("ADMIN", "PACIENTE", "MEDICO")
+                    .requestMatchers(
+                        HttpMethod.POST,
+                        "/api/consultas/*/realizar"
+                    )
+                    .hasAnyRole("ADMIN", "MEDICO")
+                    // Cada usuário altera apenas os próprios dados (§4)
+                    .requestMatchers(HttpMethod.PUT, "/api/pacientes/me")
+                    .hasRole("PACIENTE")
+                    .requestMatchers(HttpMethod.PUT, "/api/medicos/me")
+                    .hasRole("MEDICO")
+                    // Paciente paga a própria conta (§9)
+                    .requestMatchers(HttpMethod.POST, "/api/contas/*/pagar")
+                    .hasAnyRole("ADMIN", "PACIENTE")
+                    // Paciente avalia a consulta realizada (§10)
+                    .requestMatchers(HttpMethod.POST, "/api/avaliacoes")
+                    .hasRole("PACIENTE")
+                    // Médico registra o prontuário (§7)
+                    .requestMatchers(HttpMethod.POST, "/api/prontuarios")
+                    .hasAnyRole("ADMIN", "MEDICO")
+                    // Lista completa de pacientes só para o admin
+                    .requestMatchers(HttpMethod.GET, "/api/pacientes")
+                    .hasRole("ADMIN")
+                    .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/medicos",
+                        "/api/medicos/**",
+                        "/api/pacientes",
+                        "/api/pacientes/**",
+                        "/api/consultas",
+                        "/api/consultas/**",
+                        "/api/contas",
+                        "/api/contas/**"
+                    )
+                    .authenticated()
+                    .requestMatchers(
+                        "/api/medicos",
+                        "/api/medicos/**",
+                        "/api/pacientes",
+                        "/api/pacientes/**",
+                        "/api/consultas",
+                        "/api/consultas/**",
+                        "/api/contas",
+                        "/api/contas/**"
+                    )
+                    .hasRole("ADMIN")
                     .requestMatchers("/admin/**")
                     .hasRole("ADMIN")
                     .requestMatchers("/medico/**")
@@ -117,6 +172,10 @@ public class SecurityConfig {
             )
             .logout(logout ->
                 logout.logoutSuccessUrl("/login?logout").permitAll()
+            )
+            .addFilterBefore(
+                jwtAuthenticationFilter,
+                UsernamePasswordAuthenticationFilter.class
             );
 
         return http.build();

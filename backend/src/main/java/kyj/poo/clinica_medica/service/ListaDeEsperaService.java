@@ -1,5 +1,9 @@
 package kyj.poo.clinica_medica.service;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
 import kyj.poo.clinica_medica.exception.OperacaoInvalidaException;
 import kyj.poo.clinica_medica.model.Consulta;
 import kyj.poo.clinica_medica.model.EstadoDaConsulta;
@@ -11,13 +15,8 @@ import kyj.poo.clinica_medica.model.Plano;
 import kyj.poo.clinica_medica.repository.ConsultaRepository;
 import kyj.poo.clinica_medica.repository.ListaDeEsperaRepository;
 import kyj.poo.clinica_medica.repository.NotificacaoRepository;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.List;
 
 @Service
 public class ListaDeEsperaService {
@@ -27,103 +26,131 @@ public class ListaDeEsperaService {
     private final NotificacaoRepository notificacaoRepository;
 
     public ListaDeEsperaService(
-            ListaDeEsperaRepository listaDeEsperaRepository,
-            ConsultaRepository consultaRepository,
-            NotificacaoRepository notificacaoRepository) {
-
+        ListaDeEsperaRepository listaDeEsperaRepository,
+        ConsultaRepository consultaRepository,
+        NotificacaoRepository notificacaoRepository
+    ) {
         this.listaDeEsperaRepository = listaDeEsperaRepository;
         this.consultaRepository = consultaRepository;
         this.notificacaoRepository = notificacaoRepository;
     }
 
-    public ListaDeEspera adicionar(Medico medico, Paciente paciente, LocalDate data) {
+    public ListaDeEspera adicionar(
+        Medico medico,
+        Paciente paciente,
+        LocalDateTime dataHora
+    ) {
+        validarDados(medico, paciente, dataHora);
 
-        validarDados(medico, paciente, data);
+        LocalDate data = dataHora.toLocalDate();
+        List<ListaDeEspera> fila = buscarFilaDoDia(medico, data);
 
-        List<ListaDeEspera> fila =
-                listaDeEsperaRepository.findByMedicoAndDataOrderByPosicaoAsc(medico, data);
-
-        boolean jaEstaNaFila =
-                fila.stream().anyMatch(entrada -> entrada.getPaciente().equals(paciente));
+        boolean jaEstaNaFila = fila
+            .stream()
+            .anyMatch(entrada -> entrada.getPaciente().equals(paciente));
 
         if (jaEstaNaFila) {
             throw new OperacaoInvalidaException(
-                    "O paciente já está na lista de espera para este médico nessa data.");
+                "O paciente já está na lista de espera para este médico nessa data."
+            );
         }
 
         int posicao = fila.size() + 1;
-
-        ListaDeEspera entrada = new ListaDeEspera(medico, paciente, data, posicao);
-
+        ListaDeEspera entrada = new ListaDeEspera(
+            medico,
+            paciente,
+            dataHora,
+            posicao
+        );
         return listaDeEsperaRepository.save(entrada);
     }
 
     public List<ListaDeEspera> listar(Medico medico, LocalDate data) {
-
         if (medico == null) {
             throw new IllegalArgumentException("O médico é obrigatório.");
         }
-
         if (data == null) {
             throw new IllegalArgumentException("A data é obrigatória.");
         }
+        return buscarFilaDoDia(medico, data);
+    }
 
-        return listaDeEsperaRepository.findByMedicoAndDataOrderByPosicaoAsc(medico, data);
+    /** Todas as entradas do paciente em listas de espera, por data. */
+    public List<ListaDeEspera> listarPorPaciente(Paciente paciente) {
+        if (paciente == null) {
+            throw new IllegalArgumentException("O paciente é obrigatório.");
+        }
+        return listaDeEsperaRepository.findByPacienteOrderByDataHoraAsc(
+            paciente
+        );
     }
 
     public ListaDeEspera primeiroDaFila(Medico medico, LocalDate data) {
-
         List<ListaDeEspera> fila = listar(medico, data);
-
         if (fila.isEmpty()) {
             return null;
         }
-
         return fila.get(0);
     }
 
     @Transactional
     public Consulta promoverPrimeiroDaFila(Medico medico, LocalDate data) {
-
         if (medico == null) {
             throw new IllegalArgumentException("O médico é obrigatório.");
         }
-
         if (data == null) {
-            throw new IllegalArgumentException("A data da consulta é obrigatória.");
+            throw new IllegalArgumentException(
+                "A data da consulta é obrigatória."
+            );
         }
-
         if (medico.getEspecialidade() == null) {
-            throw new IllegalArgumentException("O médico precisa possuir uma especialidade.");
+            throw new IllegalArgumentException(
+                "O médico precisa possuir uma especialidade."
+            );
         }
 
         while (true) {
             ListaDeEspera entrada = primeiroDaFila(medico, data);
-
             if (entrada == null) {
                 return null;
             }
 
-            long consultasAtivas =
-                    consultaRepository.findByMedicoAndData(medico, data).stream()
-                            .filter(consulta -> consulta.getEstado() == EstadoDaConsulta.AGENDADA)
-                            .count();
+            LocalDateTime inicio = data.atStartOfDay();
+            LocalDateTime fim = data.plusDays(1).atStartOfDay();
 
-            if (consultasAtivas >= medico.getEspecialidade().getLimiteConsultasPorDia()) {
+            long consultasAtivas = consultaRepository
+                .findByMedicoAndDataHoraGreaterThanEqualAndDataHoraLessThan(
+                    medico,
+                    inicio,
+                    fim
+                )
+                .stream()
+                .filter(
+                    consulta ->
+                        consulta.getEstado() == EstadoDaConsulta.AGENDADA
+                )
+                .count();
+
+            if (
+                consultasAtivas >=
+                medico.getEspecialidade().getLimiteConsultasPorDia()
+            ) {
                 return null;
             }
 
             Paciente paciente = entrada.getPaciente();
-
-            boolean jaPossuiConsulta =
-                    consultaRepository
-                            .findByMedicoAndPacienteAndData(medico, paciente, data)
-                            .filter(
-                                    consulta ->
-                                            consulta.getEstado()
-                                                    == kyj.poo.clinica_medica.model.EstadoDaConsulta
-                                                            .AGENDADA)
-                            .isPresent();
+            boolean jaPossuiConsulta = consultaRepository
+                .findByMedicoAndPacienteAndDataHoraGreaterThanEqualAndDataHoraLessThan(
+                    medico,
+                    paciente,
+                    inicio,
+                    fim
+                )
+                .stream()
+                .anyMatch(
+                    consulta ->
+                        consulta.getEstado() == EstadoDaConsulta.AGENDADA
+                );
 
             if (jaPossuiConsulta) {
                 listaDeEsperaRepository.delete(entrada);
@@ -132,79 +159,76 @@ public class ListaDeEsperaService {
             }
 
             BigDecimal valor = calcularValorConsulta(medico, paciente);
-
-            Consulta consulta = new Consulta(medico, paciente, data, valor);
+            Consulta consulta = new Consulta(
+                medico,
+                paciente,
+                entrada.getDataHora(),
+                valor
+            );
             Consulta consultaSalva = consultaRepository.save(consulta);
 
-            Notificacao notificacao =
-                    new Notificacao(
-                            paciente,
-                            "Você foi promovido da lista de espera. "
-                                    + "Sua consulta com o médico "
-                                    + medico.getNome()
-                                    + " foi agendada para "
-                                    + data
-                                    + ".");
-
+            Notificacao notificacao = new Notificacao(
+                paciente,
+                "Você foi promovido da lista de espera. " +
+                    "Sua consulta com o médico " +
+                    medico.getNome() +
+                    " foi agendada para " +
+                    entrada.getDataHora() +
+                    "."
+            );
             notificacaoRepository.save(notificacao);
 
             listaDeEsperaRepository.delete(entrada);
             reorganizarFila(medico, data);
-
             return consultaSalva;
         }
     }
 
-    /**
-     * Calcula o valor da consulta respeitando:
-     *
-     * <p>1. Cobertura do plano aceito pelo médico; 2. Valor particular do médico; 3. Regra de preço
-     * da especialidade.
-     */
+    private List<ListaDeEspera> buscarFilaDoDia(Medico medico, LocalDate data) {
+        return listaDeEsperaRepository.findByMedicoAndDataHoraGreaterThanEqualAndDataHoraLessThanOrderByPosicaoAsc(
+            medico,
+            data.atStartOfDay(),
+            data.plusDays(1).atStartOfDay()
+        );
+    }
+
     private BigDecimal calcularValorConsulta(Medico medico, Paciente paciente) {
-
         Plano plano = paciente.getPlanoSaude();
-
-        // Convênio aceito pelo médico: paciente não paga.
         if (plano != null && medico.aceitaPlano(plano)) {
             return BigDecimal.ZERO;
         }
-
-        // Valor particular definido pelo médico.
         BigDecimal valorBase = medico.getValorConsultaParticular();
-
-        // A especialidade aplica sua própria regra.
         return medico.getEspecialidade().calcularValorConsulta(valorBase);
     }
 
     private void reorganizarFila(Medico medico, LocalDate data) {
-
-        List<ListaDeEspera> fila =
-                listaDeEsperaRepository.findByMedicoAndDataOrderByPosicaoAsc(medico, data);
-
+        List<ListaDeEspera> fila = buscarFilaDoDia(medico, data);
         for (int i = 0; i < fila.size(); i++) {
             fila.get(i).setPosicao(i + 1);
         }
-
         listaDeEsperaRepository.saveAll(fila);
     }
 
-    private void validarDados(Medico medico, Paciente paciente, LocalDate data) {
-
+    private void validarDados(
+        Medico medico,
+        Paciente paciente,
+        LocalDateTime dataHora
+    ) {
         if (medico == null) {
             throw new IllegalArgumentException("O médico é obrigatório.");
         }
-
         if (paciente == null) {
             throw new IllegalArgumentException("O paciente é obrigatório.");
         }
-
         if (paciente.getId() == null) {
-            throw new IllegalArgumentException("O paciente informado é inválido.");
+            throw new IllegalArgumentException(
+                "O paciente informado é inválido."
+            );
         }
-
-        if (data == null) {
-            throw new IllegalArgumentException("A data da consulta é obrigatória.");
+        if (dataHora == null) {
+            throw new IllegalArgumentException(
+                "A data da consulta é obrigatória."
+            );
         }
     }
 }
