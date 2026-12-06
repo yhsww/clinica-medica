@@ -1,0 +1,269 @@
+.secao {
+    margin: 0;
+}
+
+.secao__cabecalho {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.secao__cabecalho h2 {
+    margin: 0;
+    font-size: 1.35rem;
+}
+
+.secao__apoio {
+    margin: -8px 0 18px;
+    opacity: 0.7;
+}
+
+.contagem {
+    display: inline-block;
+    min-width: 28px;
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: var(--amarelo);
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.carregando {
+    opacity: 0.7;
+}
+
+.painel-form {
+    margin: 0 0 24px;
+    padding: 20px;
+    border: 2px solid var(--campo);
+    border-radius: 20px;
+    background: #f8f6fd;
+}
+
+.painel-form__titulo {
+    margin: 0 0 14px;
+    font-size: 1rem;
+}
+
+.grade-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+}
+
+.campo-form label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.campo-form .campo {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.painel-form__acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.filtros .campo-form {
+    min-width: 200px;
+}
+
+.tabela-rolavel {
+    overflow-x: auto;
+}
+
+.tabela {
+    width: 100%;
+    min-width: 640px;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.tabela th {
+    padding: 10px 14px;
+    background: var(--campo);
+    font-size: 0.82rem;
+    text-align: left;
+}
+
+.tabela th:first-child {
+    border-radius: 12px 0 0 12px;
+}
+
+.tabela th:last-child {
+    border-radius: 0 12px 12px 0;
+}
+
+.tabela td {
+    padding: 14px;
+    border-bottom: 1px solid var(--linha);
+    vertical-align: middle;
+}
+
+.tabela tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.tabela tbody tr:hover td {
+    background: #faf8fe;
+}
+
+.acoes-tabela {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.botao--mini {
+    padding: 5px 14px;
+    font-size: 0.85rem;
+}
+
+.botao--perigo {
+    background: transparent;
+    color: var(--erro);
+    border-color: var(--erro);
+}
+
+.botao--perigo:hover {
+    background: var(--erro);
+    color: #fff;
+}
+
+.selo {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.selo--agendada,
+.selo--pendente {
+    background: var(--areia);
+}
+
+.selo--realizada,
+.selo--paga {
+    background: var(--verde);
+}
+
+.selo--cancelada {
+    background: var(--lilas);
+}
+
+.posicao {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--areia);
+    font-weight: 700;
+}
+
+.posicao--primeiro {
+    background: var(--amarelo);
+}
+
+.grid-estatisticas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.card-estatistica {
+    position: relative;
+    padding: 22px 22px 20px;
+    overflow: hidden;
+    border-radius: 22px;
+    background: var(--areia);
+}
+
+.card-estatistica::after {
+    content: "";
+    position: absolute;
+    right: -26px;
+    bottom: -26px;
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.55);
+}
+
+.card-estatistica--verde {
+    background: var(--verde);
+}
+
+.card-estatistica--lilas {
+    background: var(--lilas);
+}
+
+.card-estatistica--claro {
+    background: var(--campo);
+}
+
+.card-estatistica--escuro {
+    background: var(--indigo);
+    color: #fff;
+}
+
+.card-estatistica--escuro::after {
+    background: var(--ouro);
+}
+
+.card-estatistica__valor,
+.card-estatistica__rotulo {
+    position: relative;
+    z-index: 1;
+}
+
+.card-estatistica__valor {
+    font-size: 2.2rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.card-estatistica__valor--texto {
+    font-size: 1.3rem;
+    line-height: 1.25;
+}
+
+.card-estatistica__rotulo {
+    margin-top: 6px;
+    font-size: 0.9rem;
+}
+
+.barra {
+    display: block;
+    height: 8px;
+    margin-top: 6px;
+    border-radius: 999px;
+    background: var(--campo);
+}
+
+.barra > span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--amarelo);
+}

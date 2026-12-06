@@ -208,13 +208,14 @@ export default function Inicio({ aoCadastrar, aoEntrar }: PropriedadesInicio) {
             <Carrossel />
 
             <section className="sobre">
-                <div className="foto sobre__fotoA">foto qualquer</div>
-                <div className="foto sobre__fotoB">foto qualquer</div>
+
                 <p className="sobre__texto">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor
-                    incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud
-                    exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure
-                    dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
+                    Marcar consulta sem sair do sofá.
+
+                </p>
+                <p className="sobre__texto">
+                    Escolha o médico, o dia e o horário. A gente cuida do resto.
+
                 </p>
             </section>
 
@@ -222,14 +223,12 @@ export default function Inicio({ aoCadastrar, aoEntrar }: PropriedadesInicio) {
                 <div className="foto destaque__foto" />
                 <div className="destaque__texto">
                     <h2>
-                        Lorem ipsum
+                        Clínica KYJ
                         <br />
-                        dolor sit amet,
+                        Consulte-se,
                     </h2>
                     <p>
-                        Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor
-                        incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud
-                        exercitation.
+                        A Clínica Saúde KYJ nasceu como trabalho final de Programação Orientada a Objetos, na Universidade Estadual do Ceará. Começou com diagrama de classes e café, e hoje já cadastra pacientes, marca consultas, organiza a fila de espera e guarda as avaliações. Ainda não atende ninguém de verdade, mas trata os dados com muito respeito.
                     </p>
                 </div>
             </section>
@@ -284,8 +283,11 @@ export default function Inicio({ aoCadastrar, aoEntrar }: PropriedadesInicio) {
             <div className="faixa" />
 
 
-
             <footer className="rodape" />
+
+            <p>
+                Feito na UECE, em Fortaleza, em 2026. Trabalho final de POO.
+            </p>
         </div>
     )
 }

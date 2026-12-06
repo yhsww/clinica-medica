@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { requisicaoApi } from "../../api";
+import "./Admin.css";
 
 type ListaDeEspera = {
   id: number;
@@ -14,11 +15,11 @@ type ListaDeEspera = {
 export default function AdminListaDeEspera() {
   const [lista, definirLista] = useState<ListaDeEspera[]>([]);
   const [medicos, definirMedicos] = useState<{ id: number; nome: string }[]>(
-    [],
+      [],
   );
   const [dataSelecionada, definirDataSelecionada] = useState<string>("");
   const [medicoSelecionado, definirMedicoSelecionado] = useState<number | null>(
-    null,
+      null,
   );
   const [carregando, definirCarregando] = useState(true);
   const [erro, definirErro] = useState<string | null>(null);
@@ -30,17 +31,16 @@ export default function AdminListaDeEspera() {
       if (!resposta.ok) throw new Error("Erro ao carregar médicos");
       const medicosData = await resposta.json();
       definirMedicos(
-        medicosData.map((m: { id: number; nome: string }) => ({
-          id: m.id,
-          nome: m.nome,
-        })),
+          medicosData.map((m: { id: number; nome: string }) => ({
+            id: m.id,
+            nome: m.nome,
+          })),
       );
     } catch {
       definirErro("Não foi possível carregar médicos.");
     }
   }
 
-  // Sem filtro completo, o admin vê todas as filas
   const carregarListaEspera = useCallback(async () => {
     definirErro(null);
     try {
@@ -80,74 +80,97 @@ export default function AdminListaDeEspera() {
   }
 
   return (
-    <section className="secao">
-      <h2>Lista de Espera</h2>
+      <section className="secao">
+        <div className="secao__cabecalho">
+          <h2>Lista de espera</h2>
+          <span className="contagem">{lista.length}</span>
+        </div>
+        <p className="secao__apoio">
+          Escolha um médico e uma data para filtrar. Sem os dois filtros, aparecem
+          todas as filas.
+        </p>
 
-      {erro && <p className="alerta alerta--erro">{erro}</p>}
+        {erro && (
+            <p className="alerta alerta--erro" role="alert">
+              {erro}
+            </p>
+        )}
 
-      {/* Filtros */}
-      <div className="filtros">
-        <label className="rotulo--inline">Médico</label>
-        <select
-          className="campo"
-          onChange={(evento) =>
-            definirMedicoSelecionado(Number(evento.target.value) || null)
-          }
-        >
-          <option value="">Todos os médicos</option>
-          {medicos.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.nome}
-            </option>
-          ))}
-        </select>
+        <div className="filtros">
+          <div className="campo-form">
+            <label htmlFor="espera-medico">Médico</label>
+            <select
+                id="espera-medico"
+                className="campo"
+                value={medicoSelecionado ?? ""}
+                onChange={(evento) =>
+                    definirMedicoSelecionado(Number(evento.target.value) || null)
+                }
+            >
+              <option value="">Todos os médicos</option>
+              {medicos.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.nome}
+                  </option>
+              ))}
+            </select>
+          </div>
 
-        <label className="rotulo--inline-espacado">
-          Data
-        </label>
-        <input
-          className="campo"
-          type="date"
-          value={dataSelecionada}
-          onChange={(evento) => definirDataSelecionada(evento.target.value)}
-        />
-      </div>
+          <div className="campo-form">
+            <label htmlFor="espera-data">Data</label>
+            <input
+                id="espera-data"
+                className="campo"
+                type="date"
+                value={dataSelecionada}
+                onChange={(evento) => definirDataSelecionada(evento.target.value)}
+            />
+          </div>
+        </div>
 
-      {carregando ? (
-        <p>Carregando...</p>
-      ) : lista.length === 0 ? (
-        <p>Nenhuma entrada na lista de espera.</p>
-      ) : (
-        <table className="tabela">
-          <thead>
-            <tr>
-              <th>Paciente</th>
-              <th>Data e hora</th>
-              <th>Posição</th>
-              <th>Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            {lista.map((item) => (
-              <tr key={item.id}>
-                <td>{item.pacienteNome ?? "—"}</td>
-                <td>
-                  {item.dataHora.replace("T", " ").slice(0, 16)}
-                </td>
-                <td>{item.posicao ?? "—"}</td>
-                <td>
-                  <button
-                    className="botao"
-                    onClick={() => excluirDaLista(item.id)}
-                  >
-                    Remover
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </section>
+        {carregando ? (
+            <p className="carregando">Carregando...</p>
+        ) : lista.length === 0 ? (
+            <p className="vazio">Nenhuma entrada na lista de espera.</p>
+        ) : (
+            <div className="tabela-rolavel">
+              <table className="tabela">
+                <thead>
+                <tr>
+                  <th>Posição</th>
+                  <th>Paciente</th>
+                  <th>Data e hora</th>
+                  <th>Ações</th>
+                </tr>
+                </thead>
+                <tbody>
+                {lista.map((item) => (
+                    <tr key={item.id}>
+                      <td>
+                    <span
+                        className={`posicao${item.posicao === 1 ? " posicao--primeiro" : ""}`}
+                    >
+                      {item.posicao ?? "—"}
+                    </span>
+                      </td>
+                      <td>{item.pacienteNome ?? "—"}</td>
+                      <td>{item.dataHora.replace("T", " ").slice(0, 16)}</td>
+                      <td>
+                        <div className="acoes-tabela">
+                          <button
+                              className="botao botao--mini botao--perigo"
+                              onClick={() => excluirDaLista(item.id)}
+                          >
+                            Remover
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                ))}
+                </tbody>
+              </table>
+            </div>
+        )}
+      </section>
   );
 }

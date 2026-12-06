@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { obterMensagemDeErro, requisicaoApi } from "../../api";
+import "./Admin.css";
 
 type PropriedadesAdminContas = {
   contadorAlteracoesConsultas: number;
@@ -23,13 +24,13 @@ function descreverConsulta(consulta: Consulta | undefined, id: number): string {
   if (!consulta) return `Consulta ${id}`;
 
   const nomesParticipantes = [consulta.medicoNome, consulta.pacienteNome]
-    .filter(Boolean)
-    .join(" / ");
+      .filter(Boolean)
+      .join(" / ");
   const dataHoraFormatada = consulta.dataHora.replace("T", " ").slice(0, 16);
 
   return nomesParticipantes
-    ? `${nomesParticipantes} - ${dataHoraFormatada}`
-    : `Consulta ${id} - ${dataHoraFormatada}`;
+      ? `${nomesParticipantes} - ${dataHoraFormatada}`
+      : `Consulta ${id} - ${dataHoraFormatada}`;
 }
 
 function formatarValorEmReais(valor: number | null): string {
@@ -37,8 +38,8 @@ function formatarValorEmReais(valor: number | null): string {
 }
 
 export default function AdminContas({
-  contadorAlteracoesConsultas,
-}: PropriedadesAdminContas) {
+                                      contadorAlteracoesConsultas,
+                                    }: PropriedadesAdminContas) {
   const [contas, definirContas] = useState<Conta[]>([]);
   const [consultas, definirConsultas] = useState<Consulta[]>([]);
   const [erro, definirErro] = useState<string | null>(null);
@@ -100,62 +101,77 @@ export default function AdminContas({
   }
 
   return (
-    <section className="secao">
-      <h2>Contas</h2>
-      <p>{contas.length} conta(s) gerada(s) automaticamente.</p>
+      <section className="secao">
+        <div className="secao__cabecalho">
+          <h2>Contas</h2>
+          <span className="contagem">{contas.length}</span>
+        </div>
+        <p className="secao__apoio">As contas são geradas automaticamente.</p>
 
-      {erro && <p className="alerta alerta--erro">{erro}</p>}
+        {erro && (
+            <p className="alerta alerta--erro" role="alert">
+              {erro}
+            </p>
+        )}
 
-      {carregando ? (
-        <p>Carregando...</p>
-      ) : contas.length === 0 ? (
-        <p>Nenhuma conta cadastrada.</p>
-      ) : (
-        <table className="tabela">
-          <thead>
-            <tr>
-              <th>Consulta</th>
-              <th>Valor</th>
-              <th>Situação</th>
-              <th>Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            {contas.map((conta) => (
-              <tr key={conta.id}>
-                <td>
-                  {descreverConsulta(
-                    consultas.find(
-                      (consulta) => consulta.id === conta.consultaId,
-                    ),
-                    conta.consultaId ?? conta.id,
-                  )}
-                </td>
-                <td>
-                  {formatarValorEmReais(conta.valor)}
-                </td>
-                <td>{conta.paga ? "Paga" : "Pendente"}</td>
-                <td>
-                  {!conta.paga && (
-                    <button
-                      className="botao"
-                      onClick={() => marcarContaComoPaga(conta.id)}
+        {carregando ? (
+            <p className="carregando">Carregando...</p>
+        ) : contas.length === 0 ? (
+            <p className="vazio">Nenhuma conta cadastrada.</p>
+        ) : (
+            <div className="tabela-rolavel">
+              <table className="tabela">
+                <thead>
+                <tr>
+                  <th>Consulta</th>
+                  <th>Valor</th>
+                  <th>Situação</th>
+                  <th>Ações</th>
+                </tr>
+                </thead>
+                <tbody>
+                {contas.map((conta) => (
+                    <tr key={conta.id}>
+                      <td>
+                        {descreverConsulta(
+                            consultas.find(
+                                (consulta) => consulta.id === conta.consultaId,
+                            ),
+                            conta.consultaId ?? conta.id,
+                        )}
+                      </td>
+                      <td>{formatarValorEmReais(conta.valor)}</td>
+                      <td>
+                    <span
+                        className={`selo ${conta.paga ? "selo--paga" : "selo--pendente"}`}
                     >
-                      Marcar como paga
-                    </button>
-                  )}
-                  <button
-                    className="botao"
-                    onClick={() => excluirConta(conta.id)}
-                  >
-                    Excluir
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </section>
+                      {conta.paga ? "Paga" : "Pendente"}
+                    </span>
+                      </td>
+                      <td>
+                        <div className="acoes-tabela">
+                          {!conta.paga && (
+                              <button
+                                  className="botao botao--mini"
+                                  onClick={() => marcarContaComoPaga(conta.id)}
+                              >
+                                Marcar como paga
+                              </button>
+                          )}
+                          <button
+                              className="botao botao--mini botao--perigo"
+                              onClick={() => excluirConta(conta.id)}
+                          >
+                            Excluir
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                ))}
+                </tbody>
+              </table>
+            </div>
+        )}
+      </section>
   );
 }

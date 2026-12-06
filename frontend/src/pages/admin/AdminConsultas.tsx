@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { obterMensagemDeErro, requisicaoApi } from "../../api";
+import "./Admin.css";
 
 type PropriedadesAdminConsultas = {
   aoAlterar: () => void;
@@ -41,6 +42,12 @@ const formularioConsultaVazio: FormularioConsulta = {
   dataHora: "",
 };
 
+const ROTULO_ESTADO: Record<Consulta["estado"], string> = {
+  AGENDADA: "Agendada",
+  REALIZADA: "Realizada",
+  CANCELADA: "Cancelada",
+};
+
 function dataHoraParaFormulario(dataHora: string): string {
   return dataHora.slice(0, 16);
 }
@@ -50,13 +57,13 @@ function dataHoraParaApi(dataHora: string): string {
 }
 
 export default function AdminConsultas({
-  aoAlterar,
-}: PropriedadesAdminConsultas) {
+                                         aoAlterar,
+                                       }: PropriedadesAdminConsultas) {
   const [consultas, definirConsultas] = useState<Consulta[]>([]);
   const [medicos, definirMedicos] = useState<Medico[]>([]);
   const [pacientes, definirPacientes] = useState<Paciente[]>([]);
   const [formularioConsulta, definirFormularioConsulta] =
-    useState<FormularioConsulta>(formularioConsultaVazio);
+      useState<FormularioConsulta>(formularioConsultaVazio);
   const [erro, definirErro] = useState<string | null>(null);
   const [carregando, definirCarregando] = useState(true);
 
@@ -64,16 +71,16 @@ export default function AdminConsultas({
     definirErro(null);
     try {
       const [respostaConsultas, respostaMedicos, respostaPacientes] =
-        await Promise.all([
-          requisicaoApi("/consultas"),
-          requisicaoApi("/medicos"),
-          requisicaoApi("/pacientes"),
-        ]);
+          await Promise.all([
+            requisicaoApi("/consultas"),
+            requisicaoApi("/medicos"),
+            requisicaoApi("/pacientes"),
+          ]);
 
       if (
-        !respostaConsultas.ok ||
-        !respostaMedicos.ok ||
-        !respostaPacientes.ok
+          !respostaConsultas.ok ||
+          !respostaMedicos.ok ||
+          !respostaPacientes.ok
       ) {
         throw new Error("Erro ao carregar dados");
       }
@@ -100,9 +107,9 @@ export default function AdminConsultas({
     evento.preventDefault();
 
     if (
-      !formularioConsulta.medicoId ||
-      !formularioConsulta.pacienteId ||
-      !formularioConsulta.dataHora
+        !formularioConsulta.medicoId ||
+        !formularioConsulta.pacienteId ||
+        !formularioConsulta.dataHora
     ) {
       definirErro("Informe médico, paciente e data da consulta.");
       return;
@@ -115,9 +122,9 @@ export default function AdminConsultas({
     };
     const metodoHttp = formularioConsulta.id == null ? "POST" : "PUT";
     const rota =
-      formularioConsulta.id == null
-        ? "/consultas"
-        : `/consultas/${formularioConsulta.id}`;
+        formularioConsulta.id == null
+            ? "/consultas"
+            : `/consultas/${formularioConsulta.id}`;
 
     const resposta = await requisicaoApi(rota, {
       method: metodoHttp,
@@ -135,8 +142,8 @@ export default function AdminConsultas({
   }
 
   async function alterarEstadoDaConsulta(
-    id: number,
-    acaoDaConsulta: "realizar" | "cancelar",
+      id: number,
+      acaoDaConsulta: "realizar" | "cancelar",
   ) {
     const resposta = await requisicaoApi(`/consultas/${id}/${acaoDaConsulta}`, {
       method: "POST",
@@ -169,158 +176,188 @@ export default function AdminConsultas({
     aoAlterar();
   }
 
+  const editando = formularioConsulta.id != null;
+
   return (
-    <section className="secao">
-      <h2>Consultas</h2>
-      <p>{consultas.length} consulta(s) cadastrada(s).</p>
+      <section className="secao">
+        <div className="secao__cabecalho">
+          <h2>Consultas</h2>
+          <span className="contagem">{consultas.length}</span>
+        </div>
 
-      {erro && <p className="alerta alerta--erro">{erro}</p>}
-
-      <form onSubmit={salvarConsulta} className="formulario">
-        <label htmlFor="consulta-medico">Médico</label>
-        <select
-          id="consulta-medico"
-          className="campo"
-          value={formularioConsulta.medicoId}
-          onChange={(evento) =>
-            definirFormularioConsulta({
-              ...formularioConsulta,
-              medicoId: evento.target.value,
-            })
-          }
-        >
-          <option value="">Selecione...</option>
-          {medicos.map((medico) => (
-            <option key={medico.id} value={medico.id}>
-              {medico.nome}
-            </option>
-          ))}
-        </select>
-
-        <label htmlFor="consulta-paciente">Paciente</label>
-        <select
-          id="consulta-paciente"
-          className="campo"
-          value={formularioConsulta.pacienteId}
-          onChange={(evento) =>
-            definirFormularioConsulta({
-              ...formularioConsulta,
-              pacienteId: evento.target.value,
-            })
-          }
-        >
-          <option value="">Selecione...</option>
-          {pacientes.map((paciente) => (
-            <option key={paciente.id} value={paciente.id}>
-              {paciente.nome}
-            </option>
-          ))}
-        </select>
-
-        <label htmlFor="consulta-data">Data e hora</label>
-        <input
-          id="consulta-data"
-          type="datetime-local"
-          className="campo"
-          value={formularioConsulta.dataHora}
-          onChange={(evento) =>
-            definirFormularioConsulta({
-              ...formularioConsulta,
-              dataHora: evento.target.value,
-            })
-          }
-        />
-
-        <button type="submit" className="botao">
-          Salvar consulta
-        </button>
-        {formularioConsulta.id != null && (
-          <button
-            type="button"
-            className="botao"
-            onClick={() => definirFormularioConsulta(formularioConsultaVazio)}
-          >
-            Cancelar
-          </button>
+        {erro && (
+            <p className="alerta alerta--erro" role="alert">
+              {erro}
+            </p>
         )}
-      </form>
 
-      {carregando ? (
-        <p>Carregando...</p>
-      ) : consultas.length === 0 ? (
-        <p>Nenhuma consulta cadastrada.</p>
-      ) : (
-        <table className="tabela">
-          <thead>
-            <tr>
-              <th>Médico</th>
-              <th>Paciente</th>
-              <th>Data e hora</th>
-              <th>Estado</th>
-              <th>Valor</th>
-              <th>Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            {consultas.map((consulta) => (
-              <tr key={consulta.id}>
-                <td>{consulta.medicoNome ?? "-"}</td>
-                <td>{consulta.pacienteNome ?? "-"}</td>
-                <td>
-                  {consulta.dataHora.replace("T", " ").slice(0, 16)}
-                </td>
-                <td>{consulta.estado}</td>
-                <td>
-                  {consulta.valorCobrado != null
-                    ? "R$ " + consulta.valorCobrado.toFixed(2)
-                    : "-"}
-                </td>
-                <td>
-                  <button
-                    className="botao"
-                    onClick={() =>
+        <form onSubmit={salvarConsulta} className="painel-form">
+          <h3 className="painel-form__titulo">
+            {editando ? "Editar consulta" : "Nova consulta"}
+          </h3>
+
+          <div className="grade-form">
+            <div className="campo-form">
+              <label htmlFor="consulta-medico">Médico</label>
+              <select
+                  id="consulta-medico"
+                  className="campo"
+                  value={formularioConsulta.medicoId}
+                  onChange={(evento) =>
                       definirFormularioConsulta({
-                        id: consulta.id,
-                        medicoId: String(consulta.medicoId ?? ""),
-                        pacienteId: String(consulta.pacienteId ?? ""),
-                        dataHora: dataHoraParaFormulario(consulta.dataHora),
+                        ...formularioConsulta,
+                        medicoId: evento.target.value,
                       })
-                    }
-                  >
-                    Editar
-                  </button>
-                  <button
-                    className="botao"
-                    onClick={() => excluirConsulta(consulta.id)}
-                  >
-                    Excluir
-                  </button>
-                  {consulta.estado === "AGENDADA" && (
-                    <>
-                      <button
-                        className="botao"
-                        onClick={() =>
-                          alterarEstadoDaConsulta(consulta.id, "realizar")
-                        }
-                      >
-                        Realizar
-                      </button>
-                      <button
-                        className="botao"
-                        onClick={() =>
-                          alterarEstadoDaConsulta(consulta.id, "cancelar")
-                        }
-                      >
-                        Cancelar consulta
-                      </button>
-                    </>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </section>
+                  }
+              >
+                <option value="">Selecione...</option>
+                {medicos.map((medico) => (
+                    <option key={medico.id} value={medico.id}>
+                      {medico.nome}
+                    </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="campo-form">
+              <label htmlFor="consulta-paciente">Paciente</label>
+              <select
+                  id="consulta-paciente"
+                  className="campo"
+                  value={formularioConsulta.pacienteId}
+                  onChange={(evento) =>
+                      definirFormularioConsulta({
+                        ...formularioConsulta,
+                        pacienteId: evento.target.value,
+                      })
+                  }
+              >
+                <option value="">Selecione...</option>
+                {pacientes.map((paciente) => (
+                    <option key={paciente.id} value={paciente.id}>
+                      {paciente.nome}
+                    </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="campo-form">
+              <label htmlFor="consulta-data">Data e hora</label>
+              <input
+                  id="consulta-data"
+                  type="datetime-local"
+                  className="campo"
+                  value={formularioConsulta.dataHora}
+                  onChange={(evento) =>
+                      definirFormularioConsulta({
+                        ...formularioConsulta,
+                        dataHora: evento.target.value,
+                      })
+                  }
+              />
+            </div>
+          </div>
+
+          <div className="painel-form__acoes">
+            <button type="submit" className="botao">
+              Salvar consulta
+            </button>
+            {editando && (
+                <button
+                    type="button"
+                    className="botao botao--contorno"
+                    onClick={() => definirFormularioConsulta(formularioConsultaVazio)}
+                >
+                  Cancelar edição
+                </button>
+            )}
+          </div>
+        </form>
+
+        {carregando ? (
+            <p className="carregando">Carregando...</p>
+        ) : consultas.length === 0 ? (
+            <p className="vazio">Nenhuma consulta cadastrada.</p>
+        ) : (
+            <div className="tabela-rolavel">
+              <table className="tabela">
+                <thead>
+                <tr>
+                  <th>Médico</th>
+                  <th>Paciente</th>
+                  <th>Data e hora</th>
+                  <th>Estado</th>
+                  <th>Valor</th>
+                  <th>Ações</th>
+                </tr>
+                </thead>
+                <tbody>
+                {consultas.map((consulta) => (
+                    <tr key={consulta.id}>
+                      <td>{consulta.medicoNome ?? "-"}</td>
+                      <td>{consulta.pacienteNome ?? "-"}</td>
+                      <td>{consulta.dataHora.replace("T", " ").slice(0, 16)}</td>
+                      <td>
+                    <span
+                        className={`selo selo--${consulta.estado.toLowerCase()}`}
+                    >
+                      {ROTULO_ESTADO[consulta.estado]}
+                    </span>
+                      </td>
+                      <td>
+                        {consulta.valorCobrado != null
+                            ? "R$ " + consulta.valorCobrado.toFixed(2)
+                            : "-"}
+                      </td>
+                      <td>
+                        <div className="acoes-tabela">
+                          <button
+                              className="botao botao--mini botao--contorno"
+                              onClick={() =>
+                                  definirFormularioConsulta({
+                                    id: consulta.id,
+                                    medicoId: String(consulta.medicoId ?? ""),
+                                    pacienteId: String(consulta.pacienteId ?? ""),
+                                    dataHora: dataHoraParaFormulario(consulta.dataHora),
+                                  })
+                              }
+                          >
+                            Editar
+                          </button>
+                          {consulta.estado === "AGENDADA" && (
+                              <>
+                                <button
+                                    className="botao botao--mini"
+                                    onClick={() =>
+                                        alterarEstadoDaConsulta(consulta.id, "realizar")
+                                    }
+                                >
+                                  Realizar
+                                </button>
+                                <button
+                                    className="botao botao--mini botao--contorno"
+                                    onClick={() =>
+                                        alterarEstadoDaConsulta(consulta.id, "cancelar")
+                                    }
+                                >
+                                  Cancelar consulta
+                                </button>
+                              </>
+                          )}
+                          <button
+                              className="botao botao--mini botao--perigo"
+                              onClick={() => excluirConsulta(consulta.id)}
+                          >
+                            Excluir
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                ))}
+                </tbody>
+              </table>
+            </div>
+        )}
+      </section>
   );
 }
