@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/rules-of-hooks */
 import {
   createContext,
   useCallback,
@@ -65,7 +66,7 @@ export function ProvedorNotificacoes({
         return [...atual.filter((n) => idsLocais.has(n.id)), ...vindasDoServidor];
       });
     } catch {
-      // ignora falha de rede
+      // eslint-disable-next-line no-empty
     }
   }, []);
 
@@ -76,7 +77,7 @@ export function ProvedorNotificacoes({
         try {
           await marcarNotificacaoComoLida(alvo.backendId);
         } catch {
-          // ignora falha ao marcar como lida
+          // eslint-disable-next-line no-empty
         }
       }
       definirLista((atual) => atual.filter((n) => n.id !== id));
@@ -91,9 +92,8 @@ export function ProvedorNotificacoes({
   );
 }
 
-// eslint-disable-next-line react-refresh/only-export-components
+// eslint-disable-next-line react-refresh/only-export-components, react-hooks/rules-of-hooks
 export function usarNotificacoes() {
-  // eslint-disable-next-line react-hooks/rules-of-hooks
   const contexto = useContext(Contexto);
   if (!contexto) {
     throw new Error(

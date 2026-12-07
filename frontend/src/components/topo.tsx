@@ -1,8 +1,15 @@
 import type { Usuario } from "../types";
 
+type Atalho = {
+    rotulo: string;
+    aoClicar: () => void;
+};
+
 type PropriedadesTopo = {
     usuario: Usuario;
     aoSair: () => void;
+    atalhos?: Atalho[];
+    aoClicarUsuario?: () => void;
 };
 
 const ROTULO_PAPEL: Record<Usuario["papel"], string> = {
@@ -22,7 +29,7 @@ function LogoX() {
     );
 }
 
-export default function Topo({ usuario, aoSair }: PropriedadesTopo) {
+export default function Topo({ usuario, aoSair, atalhos, aoClicarUsuario }: PropriedadesTopo) {
     return (
         <header className="topo">
             <div className="topo__marca">
@@ -34,11 +41,29 @@ export default function Topo({ usuario, aoSair }: PropriedadesTopo) {
         </span>
             </div>
 
+            {atalhos && atalhos.length > 0 && (
+                <nav className="topo__atalhos" aria-label="Atalhos">
+                    {atalhos.map((a) => (
+                        <button
+                            key={a.rotulo}
+                            type="button"
+                            className="botao botao--contorno"
+                            onClick={a.aoClicar}
+                        >
+                            {a.rotulo}
+                        </button>
+                    ))}
+                </nav>
+            )}
+
             <div className="topo__usuario">
-        <span>
-          <strong>{usuario.nome}</strong>
-          <small>{ROTULO_PAPEL[usuario.papel]}</small>
-        </span>
+                <span
+                    style={{ cursor: "pointer" }}
+                    onClick={aoClicarUsuario}
+                >
+                    <strong>{usuario.nome}</strong>
+                    <small>{ROTULO_PAPEL[usuario.papel]}</small>
+                </span>
                 <button type="button" className="botao botao--contorno" onClick={aoSair}>
                     Sair
                 </button>

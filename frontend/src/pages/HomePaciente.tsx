@@ -17,11 +17,13 @@ type ConsultaRealizada = {
 type PropriedadesTelaPaciente = {
   usuario: Usuario;
   aoSair: () => void;
+  atalhos: { rotulo: string; aoClicar: () => void }[];
 };
 
 export default function TelaPaciente({
                                        usuario,
                                        aoSair,
+                                       atalhos,
                                      }: PropriedadesTelaPaciente) {
   const [carregando, definirCarregando] = useState(true);
   const [consultasRealizadas, definirConsultasRealizadas] = useState<
@@ -73,7 +75,11 @@ export default function TelaPaciente({
 
   return (
       <>
-        <Topo usuario={usuario} aoSair={aoSair} />
+        <Topo
+            usuario={usuario}
+            aoSair={aoSair}
+            atalhos={atalhos}
+        />
 
         <main className="pagina">
           <h1>Painel do paciente</h1>

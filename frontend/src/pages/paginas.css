@@ -342,6 +342,27 @@ body:has(.pagina) {
     background: var(--amarelo);
 }
 
+.formulario-perfil {
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.formulario-perfil .campo {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.topo__atalhos {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.topo__atalhos .botao--contorno {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+}
+
 .notificacoes {
     position: fixed;
     top: 24px;

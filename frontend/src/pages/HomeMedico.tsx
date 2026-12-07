@@ -8,11 +8,13 @@ import type { ListaEsperaDTO } from "../api";
 type PropriedadesTelaMedico = {
     usuario: Usuario;
     aoSair: () => void;
+    atalhos: { rotulo: string; aoClicar: () => void }[];
 };
 
 export default function TelaMedico({
                                        usuario,
                                        aoSair,
+                                       atalhos,
                                    }: PropriedadesTelaMedico) {
     const [listaEspera, definirListaEspera] = useState<ListaEsperaDTO[]>([]);
     const [carregando, definirCarregando] = useState(true);
@@ -35,7 +37,11 @@ export default function TelaMedico({
 
     return (
         <>
-            <Topo usuario={usuario} aoSair={aoSair} />
+            <Topo
+                usuario={usuario}
+                aoSair={aoSair}
+                atalhos={atalhos}
+            />
 
             <main className="pagina">
                 <h1>Painel do médico</h1>

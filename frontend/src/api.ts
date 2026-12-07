@@ -308,6 +308,12 @@ export async function listarConsultasRealizadas(): Promise<ConsultaDTO[]> {
   return (await resposta.json()) as ConsultaDTO[];
 }
 
+export async function listarConsultasMinhas(): Promise<ConsultaDTO[]> {
+  const resposta = await requisicaoApi("/consultas/minhas");
+  await validarResposta(resposta, "Erro ao carregar consultas.");
+  return (await resposta.json()) as ConsultaDTO[];
+}
+
 export async function obterAvaliacaoDaConsulta(
   consultaId: number,
 ): Promise<AvaliacaoDTO | null> {
@@ -370,4 +376,160 @@ export async function marcarNotificacaoComoLida(id: number): Promise<void> {
     method: "POST",
   });
   await validarResposta(resposta, "Erro ao marcar notificação como lida.");
+}
+
+export interface MedicoBuscaDTO {
+  id: number;
+  nome: string;
+  email: string;
+  especialidade: string | null;
+  valorConsultaParticular: number | null;
+  planosAceitos: string[];
+  mediaEstrelas: number;
+  avaliacoesRecentes: AvaliacaoDTO[];
+}
+
+export async function buscarMedicos(
+  nome?: string,
+  especialidade?: string
+): Promise<MedicoBuscaDTO[]> {
+  const params = new URLSearchParams();
+  if (nome) params.set("nome", nome);
+  if (especialidade) params.set("especialidade", especialidade);
+  const query = params.toString() ? `?${params.toString()}` : "";
+  const resposta = await requisicaoApi(`/medicos${query}`);
+  await validarResposta(resposta, "Erro ao buscar médicos.");
+  const data = await resposta.json();
+  return (data as unknown as MedicoBuscaDTO[]) ?? [];
+}
+
+export interface ProntuarioDTO {
+  id: number;
+  consultaId: number;
+  data: string;
+  medicoNome: string | null;
+  especialidade: string | null;
+  sintomas: string;
+  diagnostico: string;
+  tratamento: string | null;
+  medicamentos: string | null;
+  exames: string | null;
+  observacoes: string | null;
+  valorConsulta: number | null;
+}
+
+export interface ProntuarioRequest {
+  consultaId: number;
+  sintomas: string;
+  diagnostico: string;
+  tratamento: string;
+  medicamentos: string;
+  exames: string;
+  observacoes: string;
+}
+
+export async function registrarProntuario(
+  dados: ProntuarioRequest
+): Promise<ProntuarioDTO> {
+  const resposta = await requisicaoApi("/prontuarios", {
+    method: "POST",
+    body: JSON.stringify(dados),
+  });
+  await validarResposta(resposta, "Erro ao registrar prontuário.");
+  return (await resposta.json()) as ProntuarioDTO;
+}
+
+export async function buscarProntuarioPorConsulta(
+  consultaId: number
+): Promise<ProntuarioDTO> {
+  const resposta = await requisicaoApi(
+    `/prontuarios/consulta/${consultaId}`
+  );
+  await validarResposta(resposta, "Erro ao buscar prontuário.");
+  return (await resposta.json()) as ProntuarioDTO;
+}
+
+export async function buscarMeusProntuarios(): Promise<ProntuarioDTO[]> {
+  const resposta = await requisicaoApi("/prontuarios/meu");
+  await validarResposta(resposta, "Erro carregar prontuários.");
+  const data = await resposta.json();
+  return (data as unknown as ProntuarioDTO[]) ?? [];
+}
+
+export interface PacienteMeDTO {
+  id: number;
+  nome: string;
+  email: string;
+  idade: number | null;
+  planoSaude: string | null;
+}
+
+export async function obterMeusDadosPaciente(): Promise<PacienteMeDTO> {
+  const resposta = await requisicaoApi("/pacientes/me");
+  await validarResposta(resposta, "Erro ao carregar seus dados.");
+  return (await resposta.json()) as PacienteMeDTO;
+}
+
+export async function atualizarMeusDadosPaciente(
+  dados: { nome: string; email: string; idade: number; planoSaude: string | null }
+): Promise<PacienteMeDTO> {
+  const resposta = await requisicaoApi("/pacientes/me", {
+    method: "PUT",
+    body: JSON.stringify(dados),
+  });
+  await validarResposta(resposta, "Erro ao atualizar seus dados.");
+  return (await resposta.json()) as PacienteMeDTO;
+}
+
+export interface MedicoMeDTO {
+  id: number;
+  nome: string;
+  email: string;
+  especialidade: string | null;
+  valorConsultaParticular: number | null;
+  planosAceitos: string[];
+}
+
+export async function obterMeusDadosMedico(): Promise<MedicoMeDTO> {
+  const resposta = await requisicaoApi("/medicos/me");
+  await validarResposta(resposta, "Erro ao carregar seus dados.");
+  return (await resposta.json()) as MedicoMeDTO;
+}
+
+export async function atualizarMeusDadosMedico(
+  dados: {
+    nome: string;
+    email: string;
+    especialidade: string;
+    valorConsultaParticular: number;
+    planosAceitos: string[];
+  }
+): Promise<MedicoMeDTO> {
+  const resposta = await requisicaoApi("/medicos/me", {
+    method: "PUT",
+    body: JSON.stringify(dados),
+  });
+  await validarResposta(resposta, "Erro ao atualizar seus dados.");
+  return (await resposta.json()) as MedicoMeDTO;
+}
+
+export async function listarMinhaListaEspera(): Promise<ListaEsperaDTO[]> {
+  const resposta = await requisicaoApi("/lista-espera/minha");
+  await validarResposta(resposta, "Erro ao carregar sua lista de espera.");
+  const data = await resposta.json();
+  return (data as unknown as ListaEsperaDTO[]) ?? [];
+}
+
+export async function listarPlanos(): Promise<string[]> {
+  const resposta = await requisicaoApi("/planos");
+  await validarResposta(resposta, "Erro ao carregar planos.");
+  const data = await resposta.json();
+  return (data as unknown as string[]) ?? [];
+}
+
+export async function listarEspecialidades(): Promise<string[]> {
+  const resposta = await requisicaoApi("/especialidades");
+  await validarResposta(resposta, "Erro ao carregar especialidades.");
+  const data = await resposta.json();
+  return (data as unknown as string[]) ?? [];
 }
