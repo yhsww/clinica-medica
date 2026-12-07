@@ -3,7 +3,6 @@ package kyj.poo.clinica_medica.service;
 import java.util.List;
 import kyj.poo.clinica_medica.exception.OperacaoInvalidaException;
 import kyj.poo.clinica_medica.exception.RecursoNaoEncontradoException;
-import kyj.poo.clinica_medica.model.Avaliacao;
 import kyj.poo.clinica_medica.model.Conta;
 import kyj.poo.clinica_medica.model.Consulta;
 import kyj.poo.clinica_medica.model.EstadoDaConsulta;
@@ -21,15 +20,18 @@ public class ContaService {
     private final ContaRepository contaRepository;
     private final ConsultaRepository consultaRepository;
     private final AvaliacaoRepository avaliacaoRepository;
+    private final NotificacaoService notificacaoService;
 
     public ContaService(
         ContaRepository contaRepository,
         ConsultaRepository consultaRepository,
-        AvaliacaoRepository avaliacaoRepository
+        AvaliacaoRepository avaliacaoRepository,
+        NotificacaoService notificacaoService
     ) {
         this.contaRepository = contaRepository;
         this.consultaRepository = consultaRepository;
         this.avaliacaoRepository = avaliacaoRepository;
+        this.notificacaoService = notificacaoService;
     }
 
     public List<Conta> listarTodos() {
@@ -96,7 +98,11 @@ public class ContaService {
 
         conta.setPaga(true);
 
-        return contaRepository.save(conta);
+        Conta contaPaga = contaRepository.save(conta);
+
+        notificarContaPaga(contaPaga);
+
+        return contaPaga;
     }
 
     /**
@@ -127,5 +133,31 @@ public class ContaService {
                 .ifPresent(avaliacaoRepository::delete);
             consultaRepository.delete(consulta);
         }
+    }
+
+    private Paciente pacienteDaConta(Conta conta) {
+        if (conta == null || conta.getConsulta() == null) {
+            return null;
+        }
+        return conta.getConsulta().getPaciente();
+    }
+
+    private void notificarContaPaga(Conta conta) {
+        Paciente paciente = pacienteDaConta(conta);
+        if (paciente == null || conta.getConsulta() == null) {
+            return;
+        }
+        Consulta consulta = conta.getConsulta();
+        String medico = consulta.getMedico() != null
+            ? consulta.getMedico().getNome()
+            : "médico";
+        String valor = conta.getValor() != null
+            ? conta.getValor().toString()
+            : "0";
+        notificacaoService.criar(
+            paciente,
+            "Sua conta de R$ " + valor
+                + " referente à consulta com Dr. " + medico + " foi paga."
+        );
     }
 }

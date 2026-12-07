@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { ErroApi, cadastrarUsuario } from "../api";
 import type { CadastroRequest } from "../api";
 import { useOpcoesApi } from "../hooks/useOpcoesApi";
+import { usarNotificacoes } from "../hooks/useNotificacoes";
 import PainelAuth from "../components/PainelAuth";
 import CampoAuth from "../components/CampoAuth";
 
@@ -31,6 +32,7 @@ export default function TelaCadastrarSe({
 
   const especialidades = useOpcoesApi("/especialidades");
   const planosDeSaude = useOpcoesApi("/planos");
+  const { notificar } = usarNotificacoes();
   const ehMedico = tipoDeCadastro === "MEDICO";
   const especialidadeSelecionada = especialidade || especialidades[0] || "";
 
@@ -71,12 +73,19 @@ export default function TelaCadastrarSe({
     try {
       await cadastrarUsuario(corpoDaRequisicao);
 
+      notificar(
+          ehMedico
+              ? "Médico cadastrado com sucesso. Faça login para continuar."
+              : "Cadastro realizado com sucesso. Faça login para continuar.",
+          "sucesso"
+      );
       definirSucesso(
           ehMedico
               ? "Médico cadastrado com sucesso. Faça login para continuar."
               : "Cadastro realizado com sucesso. Faça login para continuar.",
       );
       limparFormulario();
+      aoVoltar();
     } catch (erro) {
       definirErro(
           erro instanceof ErroApi

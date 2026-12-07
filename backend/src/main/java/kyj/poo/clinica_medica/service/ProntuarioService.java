@@ -18,9 +18,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class ProntuarioService {
 
     private final ProntuarioRepository prontuarioRepository;
+    private final NotificacaoService notificacaoService;
 
-    public ProntuarioService(ProntuarioRepository prontuarioRepository) {
+    public ProntuarioService(
+        ProntuarioRepository prontuarioRepository,
+        NotificacaoService notificacaoService
+    ) {
         this.prontuarioRepository = prontuarioRepository;
+        this.notificacaoService = notificacaoService;
     }
 
     @Transactional
@@ -59,7 +64,16 @@ public class ProntuarioService {
             observacoes
         );
 
-        return prontuarioRepository.save(prontuario);
+        Prontuario prontuarioSalvo = prontuarioRepository.save(prontuario);
+
+        notificacaoService.criar(
+            consulta.getPaciente(),
+            "Seu prontuário foi registrado para a consulta realizada em " +
+                consulta.getDataHora() +
+                "."
+        );
+
+        return prontuarioSalvo;
     }
 
     public Prontuario buscarPorConsulta(Consulta consulta) {

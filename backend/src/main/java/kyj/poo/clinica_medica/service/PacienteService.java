@@ -21,31 +21,49 @@ public class PacienteService {
     private final PlanoRepository planoRepository;
     private final CredencialRepository credencialRepository;
     private final ConsultaRepository consultaRepository;
+    private final NotificacaoService notificacaoService;
 
     public PacienteService(
         PacienteRepository pacienteRepository,
         PlanoRepository planoRepository,
         CredencialRepository credencialRepository,
-        ConsultaRepository consultaRepository
+        ConsultaRepository consultaRepository,
+        NotificacaoService notificacaoService
     ) {
         this.pacienteRepository = pacienteRepository;
         this.planoRepository = planoRepository;
         this.credencialRepository = credencialRepository;
         this.consultaRepository = consultaRepository;
+        this.notificacaoService = notificacaoService;
     }
 
     @Transactional
     public Paciente criar(PacienteRequest request) {
         Paciente paciente = new Paciente();
         aplicar(paciente, request);
-        return salvar(paciente);
+        Paciente pacienteSalvo = salvar(paciente);
+
+        notificacaoService.criar(
+            pacienteSalvo,
+            "Seu cadastro foi realizado com sucesso. Bem-vindo(a), " +
+                pacienteSalvo.getNome() + "!"
+        );
+
+        return pacienteSalvo;
     }
 
     @Transactional
     public Paciente atualizar(Long id, PacienteRequest request) {
         Paciente paciente = buscarPorId(id);
         aplicar(paciente, request);
-        return salvar(paciente);
+        Paciente pacienteSalvo = salvar(paciente);
+
+        notificacaoService.criar(
+            pacienteSalvo,
+            "Seus dados cadastrais foram atualizados."
+        );
+
+        return pacienteSalvo;
     }
 
     @Transactional

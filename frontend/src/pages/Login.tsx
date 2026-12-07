@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { ErroApi, login } from "../api";
 import type { Usuario } from "../types";
+import { usarNotificacoes } from "../hooks/useNotificacoes";
 import PainelAuth from "../components/PainelAuth";
 import CampoAuth from "../components/CampoAuth";
 
@@ -25,6 +26,7 @@ export default function TelaLogin({
     texto: "",
     tipo: null as "sucesso" | "erro" | null,
   });
+  const { notificar } = usarNotificacoes();
 
   function limparValidacao() {
     definirErrosDeValidacao({});
@@ -74,6 +76,7 @@ export default function TelaLogin({
         papel: dadosDaResposta.papel.toLowerCase() as Usuario["papel"],
       };
       aoEntrar(usuario, dadosDaResposta.token);
+      notificar(`Bem-vindo, ${usuario.nome}.`, "sucesso");
     } catch (erro) {
       definirMensagemDeFeedback({
         texto:

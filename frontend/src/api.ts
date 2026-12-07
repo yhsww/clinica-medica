@@ -168,12 +168,15 @@ export function carregarAutenticacao(): {
 export async function requisicaoApi(
   caminho: string,
   opcoes: RequestInit = {},
+  autenticado = true,
 ): Promise<Response> {
   const cabecalhos = new Headers(opcoes.headers);
-  const token = localStorage.getItem(CHAVE_TOKEN_ACESSO);
 
-  if (token) {
-    cabecalhos.set("Authorization", `Bearer ${token}`);
+  if (autenticado) {
+    const token = localStorage.getItem(CHAVE_TOKEN_ACESSO);
+    if (token) {
+      cabecalhos.set("Authorization", `Bearer ${token}`);
+    }
   }
   if (opcoes.body != null && !cabecalhos.has("Content-Type")) {
     cabecalhos.set("Content-Type", "application/json");
@@ -275,7 +278,7 @@ export async function login(email: string, senha: string): Promise<LoginDTO> {
   const resposta = await requisicaoApi("/auth/login", {
     method: "POST",
     body: JSON.stringify({ email, senha }),
-  });
+  }, false);
   await validarResposta(resposta, "E-mail ou senha incorretos.");
   return (await resposta.json()) as LoginDTO;
 }
@@ -286,9 +289,17 @@ export async function cadastrarUsuario(
   const resposta = await requisicaoApi("/auth/cadastrar", {
     method: "POST",
     body: JSON.stringify(dados),
-  });
+  }, false);
   await validarResposta(resposta, "Não foi possível realizar o cadastro.");
-  return (await resposta.json()) as LoginDTO;
+  try {
+    const dadosCadastro = await resposta.json();
+    return dadosCadastro as LoginDTO;
+  } catch {
+    throw new ErroApi(
+        "Não foi possível processar a resposta do cadastro.",
+        resposta.status,
+    );
+  }
 }
 
 export async function listarConsultasRealizadas(): Promise<ConsultaDTO[]> {
@@ -334,4 +345,29 @@ export async function submeterAvaliacao(
     method: "POST",
     body: JSON.stringify({ consultaId, estrelas, comentario }),
   });
+}
+
+export interface NotificacaoDto {
+  id: number;
+  mensagem: string;
+  dataHora: string;
+  lida: boolean;
+}
+
+export async function listarNotificacoes(
+  apenasNaoLidas = false
+): Promise<NotificacaoDto[]> {
+  const resposta = await requisicaoApi(
+    `/notificacoes?apenasNaoLidas=${apenasNaoLidas}`
+  );
+  await validarResposta(resposta, "Erro ao carregar notificações.");
+  const data = await resposta.json();
+  return (data as unknown as NotificacaoDto[]) ?? [];
+}
+
+export async function marcarNotificacaoComoLida(id: number): Promise<void> {
+  const resposta = await requisicaoApi(`/notificacoes/${id}/lida`, {
+    method: "POST",
+  });
+  await validarResposta(resposta, "Erro ao marcar notificação como lida.");
 }

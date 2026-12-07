@@ -5,6 +5,8 @@ import TelaAdmin from './pages/HomeAdmin'
 import TelaPaciente from './pages/HomePaciente'
 import TelaMedico from './pages/HomeMedico'
 import TelaCadastrarSe from './pages/CadastrarSe'
+import Notificacoes from './components/Notificacoes'
+import { ProvedorNotificacoes, usarNotificacoes } from './hooks/useNotificacoes'
 import type { Usuario } from './types'
 import './pages/paginas.css'
 
@@ -47,9 +49,18 @@ function limparAutenticacao() {
 }
 
 function App() {
+  return (
+    <ProvedorNotificacoes>
+      <ConteudoApp />
+    </ProvedorNotificacoes>
+  )
+}
+
+function ConteudoApp() {
   const [autenticacao, definirAutenticacao] =
       useState<EstadoAutenticacao>(carregarAutenticacao)
   const [tela, definirTela] = useState<Tela>(telaDaUrl)
+  const { carregarNotificacoes, lista, remover } = usarNotificacoes()
 
   useEffect(() => {
     const aoMudarEndereco = () => definirTela(telaDaUrl())
@@ -57,12 +68,27 @@ function App() {
     return () => window.removeEventListener('hashchange', aoMudarEndereco)
   }, [])
 
+  useEffect(() => {
+    if (autenticacao.usuario?.papel === 'paciente') {
+      carregarNotificacoes()
+    }
+  }, [autenticacao.usuario, carregarNotificacoes])
+
+  useEffect(() => {
+    if (autenticacao.usuario?.papel !== 'paciente') {
+      return
+    }
+    const timer = setInterval(carregarNotificacoes, 5000)
+    return () => clearInterval(timer)
+  }, [autenticacao.usuario, carregarNotificacoes])
+
   function irPara(destino: Tela) {
     window.location.hash = destino === 'inicio' ? '' : destino
   }
 
-  function aoEntrar(usuario: Usuario) {
+  function aoEntrar(usuario: Usuario, token: string) {
     localStorage.setItem('user', JSON.stringify(usuario))
+    localStorage.setItem('token', token)
     definirAutenticacao({ autenticado: true, usuario })
     irPara('inicio')
   }
@@ -74,15 +100,19 @@ function App() {
   }
 
   if (autenticacao.autenticado && autenticacao.usuario) {
-    if (autenticacao.usuario.papel === 'paciente') {
-      return <TelaPaciente usuario={autenticacao.usuario} aoSair={aoSair} />
-    }
+    const telaAutenticada =
+      autenticacao.usuario.papel === 'paciente'
+        ? <TelaPaciente usuario={autenticacao.usuario} aoSair={aoSair} />
+        : autenticacao.usuario.papel === 'medico'
+          ? <TelaMedico usuario={autenticacao.usuario} aoSair={aoSair} />
+          : <TelaAdmin usuario={autenticacao.usuario} aoSair={aoSair} />
 
-    if (autenticacao.usuario.papel === 'medico') {
-      return <TelaMedico usuario={autenticacao.usuario} aoSair={aoSair} />
-    }
-
-    return <TelaAdmin usuario={autenticacao.usuario} aoSair={aoSair} />
+    return (
+      <>
+        {telaAutenticada}
+        <Notificacoes lista={lista} remover={remover} />
+      </>
+    )
   }
 
   if (tela === 'cadastrar') {

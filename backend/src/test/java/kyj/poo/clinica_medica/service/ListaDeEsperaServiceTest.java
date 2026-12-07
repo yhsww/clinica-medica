@@ -19,7 +19,6 @@ import kyj.poo.clinica_medica.model.Medico;
 import kyj.poo.clinica_medica.model.Paciente;
 import kyj.poo.clinica_medica.repository.ConsultaRepository;
 import kyj.poo.clinica_medica.repository.ListaDeEsperaRepository;
-import kyj.poo.clinica_medica.repository.NotificacaoRepository;
 import org.junit.jupiter.api.Test;
 
 class ListaDeEsperaServiceTest {
@@ -30,7 +29,7 @@ class ListaDeEsperaServiceTest {
     private final ListaDeEsperaService servico = new ListaDeEsperaService(
         listaRepository,
         mock(ConsultaRepository.class),
-        mock(NotificacaoRepository.class)
+        mock(NotificacaoService.class)
     );
 
     @Test

@@ -16,9 +16,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class AvaliacaoService {
 
     private final AvaliacaoRepository avaliacaoRepository;
+    private final NotificacaoService notificacaoService;
 
-    public AvaliacaoService(AvaliacaoRepository avaliacaoRepository) {
+    public AvaliacaoService(
+        AvaliacaoRepository avaliacaoRepository,
+        NotificacaoService notificacaoService
+    ) {
         this.avaliacaoRepository = avaliacaoRepository;
+        this.notificacaoService = notificacaoService;
     }
 
     @Transactional
@@ -58,7 +63,11 @@ public class AvaliacaoService {
             comentario
         );
 
-        return avaliacaoRepository.save(avaliacao);
+        Avaliacao avaliacaoSalva = avaliacaoRepository.save(avaliacao);
+
+        notificarAvaliacaoRegistrada(paciente, consulta);
+
+        return avaliacaoSalva;
     }
 
     public Avaliacao buscarPorConsulta(Consulta consulta) {
@@ -119,5 +128,18 @@ public class AvaliacaoService {
                 "A avaliação deve possuir entre 1 e 5 estrelas."
             );
         }
+    }
+
+    private void notificarAvaliacaoRegistrada(Paciente paciente, Consulta consulta) {
+        if (paciente == null || consulta == null) {
+            return;
+        }
+        String medico = consulta.getMedico() != null
+            ? consulta.getMedico().getNome()
+            : "médico";
+        notificacaoService.criar(
+            paciente,
+            "Sua avaliação da consulta com Dr. " + medico + " foi registrada."
+        );
     }
 }

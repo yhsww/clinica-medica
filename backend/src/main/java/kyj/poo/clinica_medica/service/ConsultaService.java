@@ -1,6 +1,8 @@
 package kyj.poo.clinica_medica.service;
 
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 import kyj.poo.clinica_medica.dto.ConsultaRequest;
 import kyj.poo.clinica_medica.exception.AgendamentoIndisponivelException;
 import kyj.poo.clinica_medica.exception.OperacaoInvalidaException;
@@ -24,6 +26,7 @@ public class ConsultaService {
     private final PacienteService pacienteService;
     private final AgendamentoService agendamentoService;
     private final ContaRepository contaRepository;
+    private final NotificacaoService notificacaoService;
 
     public ConsultaService(
         ConsultaRepository consultaRepository,
@@ -31,7 +34,8 @@ public class ConsultaService {
         MedicoService medicoService,
         PacienteService pacienteService,
         AgendamentoService agendamentoService,
-        ContaRepository contaRepository
+        ContaRepository contaRepository,
+        NotificacaoService notificacaoService
     ) {
         this.consultaRepository = consultaRepository;
         this.listaDeEsperaService = listaDeEsperaService;
@@ -39,6 +43,7 @@ public class ConsultaService {
         this.pacienteService = pacienteService;
         this.agendamentoService = agendamentoService;
         this.contaRepository = contaRepository;
+        this.notificacaoService = notificacaoService;
     }
 
     public List<Consulta> listarTodos() {
@@ -74,6 +79,8 @@ public class ConsultaService {
             request.dataHora()
         );
         criarConta(consulta);
+
+        notificarNovaConsulta(paciente, consulta);
 
         return consulta;
     }
@@ -169,6 +176,8 @@ public class ConsultaService {
             .filter(conta -> !conta.isPaga())
             .ifPresent(contaRepository::delete);
 
+        notificarConsultaCancelada(pacienteDaConsulta(consultaCancelada), consultaCancelada);
+
         Consulta promovida = listaDeEsperaService.promoverPrimeiroDaFila(
             consulta.getMedico(),
             consulta.getDataHora().toLocalDate()
@@ -190,7 +199,11 @@ public class ConsultaService {
 
         consulta.setEstado(EstadoDaConsulta.REALIZADA);
 
-        return consultaRepository.save(consulta);
+        Consulta consultaRealizada = consultaRepository.save(consulta);
+
+        notificarConsultaRealizada(pacienteDaConsulta(consultaRealizada), consultaRealizada);
+
+        return consultaRealizada;
     }
 
     public Consulta buscarPorId(Long consultaId) {
@@ -255,4 +268,54 @@ public class ConsultaService {
             );
         }
     }
+
+    private Paciente pacienteDaConsulta(Consulta consulta) {
+        return consulta != null ? consulta.getPaciente() : null;
+    }
+
+    private void notificarNovaConsulta(Paciente paciente, Consulta consulta) {
+        if (paciente == null || consulta == null) {
+            return;
+        }
+        String data = consulta.getDataHora().format(FORMATO_DATA_HORA);
+        String medico = consulta.getMedico() != null
+            ? consulta.getMedico().getNome()
+            : "médico";
+        notificacaoService.criar(
+            paciente,
+            "Nova consulta marcada com Dr. " + medico + " em " + data + "."
+        );
+    }
+
+    private void notificarConsultaRealizada(Paciente paciente, Consulta consulta) {
+        if (paciente == null || consulta == null) {
+            return;
+        }
+        String data = consulta.getDataHora().format(FORMATO_DATA_HORA);
+        String medico = consulta.getMedico() != null
+            ? consulta.getMedico().getNome()
+            : "médico";
+        notificacaoService.criar(
+            paciente,
+            "Sua consulta com Dr. " + medico + " em " + data
+                + " foi realizada. Avalie seu atendimento."
+        );
+    }
+
+    private void notificarConsultaCancelada(Paciente paciente, Consulta consulta) {
+        if (paciente == null || consulta == null) {
+            return;
+        }
+        String data = consulta.getDataHora().format(FORMATO_DATA_HORA);
+        String medico = consulta.getMedico() != null
+            ? consulta.getMedico().getNome()
+            : "médico";
+        notificacaoService.criar(
+            paciente,
+            "Sua consulta com Dr. " + medico + " em " + data + " foi cancelada."
+        );
+    }
+
+    private static final DateTimeFormatter FORMATO_DATA_HORA =
+        DateTimeFormatter.ofPattern("dd/MM/yyyy 'às' HH:mm", Locale.of("pt", "BR"));
 }

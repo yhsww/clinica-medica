@@ -342,6 +342,84 @@ body:has(.pagina) {
     background: var(--amarelo);
 }
 
+.notificacoes {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.notificacao {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    min-width: 280px;
+    max-width: 420px;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: var(--sombra);
+    border-left: 6px solid;
+    color: var(--indigo);
+    font-weight: 600;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    animation: entrarNotificacao 0.3s ease;
+}
+
+.notificacao--sucesso {
+    border-color: var(--ok);
+    background: #e3f1e9;
+}
+
+.notificacao--erro {
+    border-color: var(--erro);
+    background: #fbe9e7;
+}
+
+.notificacao--aviso {
+    border-color: var(--ouro);
+    background: #fdf3e3;
+}
+
+.notificacao--info {
+    border-color: var(--indigo);
+    background: #e9eafc;
+}
+
+.notificacao button {
+    margin-left: auto;
+    flex: none;
+    padding: 0 6px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0.7;
+}
+
+.notificacao button:hover {
+    opacity: 1;
+}
+
+@keyframes entrarNotificacao {
+    from {
+        opacity: 0;
+        transform: translateX(24px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
 @media (max-width: 600px) {
     .topo {
         padding-left: 16px;

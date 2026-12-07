@@ -14,7 +14,6 @@ import kyj.poo.clinica_medica.service.AvaliacaoService;
 import kyj.poo.clinica_medica.service.ConsultaService;
 import kyj.poo.clinica_medica.service.MedicoService;
 import kyj.poo.clinica_medica.service.PacienteService;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;

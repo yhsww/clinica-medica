@@ -17,6 +17,7 @@ import kyj.poo.clinica_medica.model.EstadoDaConsulta;
 import kyj.poo.clinica_medica.model.Medico;
 import kyj.poo.clinica_medica.model.Paciente;
 import kyj.poo.clinica_medica.repository.AvaliacaoRepository;
+import kyj.poo.clinica_medica.repository.NotificacaoRepository;
 import org.junit.jupiter.api.Test;
 
 class AvaliacaoServiceTest {
@@ -24,8 +25,15 @@ class AvaliacaoServiceTest {
     private final AvaliacaoRepository avaliacaoRepository = mock(
         AvaliacaoRepository.class
     );
+    private final NotificacaoRepository notificacaoRepository = mock(
+        NotificacaoRepository.class
+    );
+    private final NotificacaoService notificacaoService = new NotificacaoService(
+        notificacaoRepository
+    );
     private final AvaliacaoService service = new AvaliacaoService(
-        avaliacaoRepository
+        avaliacaoRepository,
+        notificacaoService
     );
 
     private Consulta consultaRealizada(Paciente paciente) {
@@ -52,6 +60,7 @@ class AvaliacaoServiceTest {
             service.avaliar(consulta, paciente, 5, "Ótimo atendimento")
         );
         verify(avaliacaoRepository, never()).save(any());
+        verify(notificacaoRepository, never()).save(any());
     }
 
     @Test
@@ -64,6 +73,7 @@ class AvaliacaoServiceTest {
             service.avaliar(consulta, paciente, 4, "ok")
         );
         verify(avaliacaoRepository, never()).save(any());
+        verify(notificacaoRepository, never()).save(any());
     }
 
     @Test
@@ -74,5 +84,7 @@ class AvaliacaoServiceTest {
         assertThrows(IllegalArgumentException.class, () ->
             service.avaliar(consulta, paciente, 6, "nota inválida")
         );
+        verify(avaliacaoRepository, never()).save(any());
+        verify(notificacaoRepository, never()).save(any());
     }
 }

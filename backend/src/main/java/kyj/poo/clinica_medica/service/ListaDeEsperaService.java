@@ -10,12 +10,10 @@ import kyj.poo.clinica_medica.model.Consulta;
 import kyj.poo.clinica_medica.model.EstadoDaConsulta;
 import kyj.poo.clinica_medica.model.ListaDeEspera;
 import kyj.poo.clinica_medica.model.Medico;
-import kyj.poo.clinica_medica.model.Notificacao;
 import kyj.poo.clinica_medica.model.Paciente;
 import kyj.poo.clinica_medica.model.Plano;
 import kyj.poo.clinica_medica.repository.ConsultaRepository;
 import kyj.poo.clinica_medica.repository.ListaDeEsperaRepository;
-import kyj.poo.clinica_medica.repository.NotificacaoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,16 +22,16 @@ public class ListaDeEsperaService {
 
     private final ListaDeEsperaRepository listaDeEsperaRepository;
     private final ConsultaRepository consultaRepository;
-    private final NotificacaoRepository notificacaoRepository;
+    private final NotificacaoService notificacaoService;
 
     public ListaDeEsperaService(
         ListaDeEsperaRepository listaDeEsperaRepository,
         ConsultaRepository consultaRepository,
-        NotificacaoRepository notificacaoRepository
+        NotificacaoService notificacaoService
     ) {
         this.listaDeEsperaRepository = listaDeEsperaRepository;
         this.consultaRepository = consultaRepository;
-        this.notificacaoRepository = notificacaoRepository;
+        this.notificacaoService = notificacaoService;
     }
 
     public ListaDeEspera adicionar(
@@ -63,7 +61,20 @@ public class ListaDeEsperaService {
             dataHora,
             posicao
         );
-        return listaDeEsperaRepository.save(entrada);
+        ListaDeEspera entradaSalva = listaDeEsperaRepository.save(entrada);
+
+        notificacaoService.criar(
+            paciente,
+            "Você entrou na lista de espera com o médico " +
+                medico.getNome() +
+                " para " +
+                dataHora +
+                ". Posição na fila: " +
+                posicao +
+                "."
+        );
+
+        return entradaSalva;
     }
 
     public List<ListaDeEspera> listar(Medico medico, LocalDate data) {
@@ -192,7 +203,7 @@ public class ListaDeEsperaService {
             );
             Consulta consultaSalva = consultaRepository.save(consulta);
 
-            Notificacao notificacao = new Notificacao(
+            notificacaoService.criar(
                 paciente,
                 "Você foi promovido da lista de espera. " +
                     "Sua consulta com o médico " +
@@ -201,7 +212,6 @@ public class ListaDeEsperaService {
                     entrada.getDataHora() +
                     "."
             );
-            notificacaoRepository.save(notificacao);
 
             listaDeEsperaRepository.delete(entrada);
             reorganizarFila(medico, data);

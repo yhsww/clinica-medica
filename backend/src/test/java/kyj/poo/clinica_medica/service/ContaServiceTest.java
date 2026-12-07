@@ -18,10 +18,12 @@ import kyj.poo.clinica_medica.model.Conta;
 import kyj.poo.clinica_medica.model.Consulta;
 import kyj.poo.clinica_medica.model.EstadoDaConsulta;
 import kyj.poo.clinica_medica.model.Medico;
+import kyj.poo.clinica_medica.model.Notificacao;
 import kyj.poo.clinica_medica.model.Paciente;
 import kyj.poo.clinica_medica.repository.AvaliacaoRepository;
 import kyj.poo.clinica_medica.repository.ContaRepository;
 import kyj.poo.clinica_medica.repository.ConsultaRepository;
+import kyj.poo.clinica_medica.repository.NotificacaoRepository;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
 
@@ -30,25 +32,39 @@ class ContaServiceTest {
     private final ContaRepository contaRepository = mock(ContaRepository.class);
     private final ConsultaRepository consultaRepository = mock(ConsultaRepository.class);
     private final AvaliacaoRepository avaliacaoRepository = mock(AvaliacaoRepository.class);
+    private final NotificacaoRepository notificacaoRepository = mock(
+        NotificacaoRepository.class
+    );
+    private final NotificacaoService notificacaoService = new NotificacaoService(
+        notificacaoRepository
+    );
     private final ContaService servico = new ContaService(
         contaRepository,
         consultaRepository,
-        avaliacaoRepository
+        avaliacaoRepository,
+        notificacaoService
     );
 
     @Test
     void devePagarConta() {
-        Conta conta = new Conta(null, BigDecimal.TEN);
+        Paciente paciente = mock(Paciente.class);
+        Medico medico = mock(Medico.class);
+        Consulta consulta = new Consulta(medico, paciente, null, BigDecimal.TEN);
+        Conta conta = new Conta(consulta, BigDecimal.TEN);
         conta.setId(10L);
 
         when(contaRepository.findById(10L)).thenReturn(Optional.of(conta));
         when(contaRepository.save(any(Conta.class))).thenAnswer(inv ->
             inv.getArgument(0)
         );
+        when(notificacaoRepository.save(any(Notificacao.class))).thenAnswer(
+            inv -> inv.getArgument(0)
+        );
 
         Conta paga = servico.pagar(10L);
 
         assertTrue(paga.isPaga());
+        verify(notificacaoRepository).save(any(Notificacao.class));
     }
 
     @Test
@@ -63,6 +79,7 @@ class ContaServiceTest {
             servico.pagar(5L)
         );
         verify(contaRepository, never()).save(any());
+        verify(notificacaoRepository, never()).save(any());
     }
 
     @Test

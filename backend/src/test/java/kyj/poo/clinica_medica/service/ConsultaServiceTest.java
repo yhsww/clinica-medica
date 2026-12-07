@@ -17,9 +17,11 @@ import kyj.poo.clinica_medica.model.Consulta;
 import kyj.poo.clinica_medica.model.Conta;
 import kyj.poo.clinica_medica.model.EstadoDaConsulta;
 import kyj.poo.clinica_medica.model.Medico;
+import kyj.poo.clinica_medica.model.Notificacao;
 import kyj.poo.clinica_medica.model.Paciente;
 import kyj.poo.clinica_medica.repository.ConsultaRepository;
 import kyj.poo.clinica_medica.repository.ContaRepository;
+import kyj.poo.clinica_medica.repository.NotificacaoRepository;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
@@ -37,13 +39,20 @@ class ConsultaServiceTest {
         AgendamentoService.class
     );
     private final ContaRepository contaRepository = mock(ContaRepository.class);
+    private final NotificacaoRepository notificacaoRepository = mock(
+        NotificacaoRepository.class
+    );
+    private final NotificacaoService notificacaoService = new NotificacaoService(
+        notificacaoRepository
+    );
     private final ConsultaService service = new ConsultaService(
         consultaRepository,
         listaDeEsperaService,
         medicoService,
         pacienteService,
         agendamentoService,
-        contaRepository
+        contaRepository,
+        notificacaoService
     );
 
     @Test
@@ -89,6 +98,9 @@ class ConsultaServiceTest {
         when(contaRepository.save(any(Conta.class))).thenAnswer(inv ->
             inv.getArgument(0)
         );
+        when(notificacaoRepository.save(any(Notificacao.class))).thenAnswer(
+            inv -> inv.getArgument(0)
+        );
 
         Consulta resultado = service.criar(
             new ConsultaRequest(1L, 2L, dataHora)
@@ -102,6 +114,8 @@ class ConsultaServiceTest {
         assertSame(consulta, conta.getConsulta());
         assertEquals(valor, conta.getValor());
         assertFalse(conta.isPaga());
+
+        verify(notificacaoRepository).save(any(Notificacao.class));
     }
 
     @Test
