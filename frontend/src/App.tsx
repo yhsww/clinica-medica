@@ -209,139 +209,106 @@ function ConteudoApp() {
     const papel = autenticacao.usuario.papel
     const atalhos = atalhosParaPapel(papel, irPara)
 
+    let conteudo
+
     if (tela === 'busca-medicos') {
-      return (
-        <>
-          <TelaBuscaMedicos
+      conteudo = (
+        <TelaBuscaMedicos
+          usuario={autenticacao.usuario}
+          aoSair={aoSair}
+          atalhos={atalhos}
+          aoClicarUsuario={irParaMeusDados}
+        />
+      )
+    } else if (papel === 'paciente') {
+      if (tela === 'meus-dados-paciente') {
+        conteudo = (
+          <TelaMeusDadosPaciente
             usuario={autenticacao.usuario}
             aoSair={aoSair}
             atalhos={atalhos}
             aoClicarUsuario={irParaMeusDados}
           />
-          <Notificacoes lista={lista} remover={remover} />
-        </>
-      )
-    }
-
-    if (papel === 'paciente') {
-      if (tela === 'meus-dados-paciente') {
-        return (
-          <>
-            <TelaMeusDadosPaciente
-              usuario={autenticacao.usuario}
-              aoSair={aoSair}
-              atalhos={atalhos}
-              aoClicarUsuario={irParaMeusDados}
-            />
-            <Notificacoes lista={lista} remover={remover} />
-          </>
         )
-      }
-
-      if (tela === 'prontuario-paciente') {
-        return (
-          <>
-            <TelaProntuarioPaciente
-              usuario={autenticacao.usuario}
-              aoSair={aoSair}
-              atalhos={atalhos}
-              aoClicarUsuario={irParaMeusDados}
-            />
-            <Notificacoes lista={lista} remover={remover} />
-          </>
+      } else if (tela === 'prontuario-paciente') {
+        conteudo = (
+          <TelaProntuarioPaciente
+            usuario={autenticacao.usuario}
+            aoSair={aoSair}
+            atalhos={atalhos}
+            aoClicarUsuario={irParaMeusDados}
+          />
         )
-      }
-
-      if (tela === 'minhas-notificacoes') {
-        return (
-          <>
-            <TelaMinhasNotificacoes
-              usuario={autenticacao.usuario}
-              aoSair={aoSair}
-              atalhos={atalhos}
-              aoClicarUsuario={irParaMeusDados}
-            />
-            <Notificacoes lista={lista} remover={remover} />
-          </>
+      } else if (tela === 'minhas-notificacoes') {
+        conteudo = (
+          <TelaMinhasNotificacoes
+            usuario={autenticacao.usuario}
+            aoSair={aoSair}
+            atalhos={atalhos}
+            aoClicarUsuario={irParaMeusDados}
+          />
         )
-      }
-
-      return (
-        <>
+      } else {
+        conteudo = (
           <TelaPaciente
             usuario={autenticacao.usuario}
             aoSair={aoSair}
             atalhos={atalhos}
             aoClicarUsuario={irParaMeusDados}
           />
-          <Notificacoes lista={lista} remover={remover} />
-        </>
-      )
-    }
-
-    if (papel === 'medico') {
+        )
+      }
+    } else if (papel === 'medico') {
       if (tela === 'meus-dados-medico') {
-        return (
-          <>
-            <TelaMeusDadosMedico
-              usuario={autenticacao.usuario}
-              aoSair={aoSair}
-              atalhos={atalhos}
-              aoClicarUsuario={irParaMeusDados}
-            />
-            <Notificacoes lista={lista} remover={remover} />
-          </>
+        conteudo = (
+          <TelaMeusDadosMedico
+            usuario={autenticacao.usuario}
+            aoSair={aoSair}
+            atalhos={atalhos}
+            aoClicarUsuario={irParaMeusDados}
+          />
         )
-      }
-
-      if (tela === 'prontuario-medico') {
-        return (
-          <>
-            <TelaProntuarioMedico
-              usuario={autenticacao.usuario}
-              aoSair={aoSair}
-              atalhos={atalhos}
-              aoClicarUsuario={irParaMeusDados}
-            />
-            <Notificacoes lista={lista} remover={remover} />
-          </>
+      } else if (tela === 'prontuario-medico') {
+        conteudo = (
+          <TelaProntuarioMedico
+            usuario={autenticacao.usuario}
+            aoSair={aoSair}
+            atalhos={atalhos}
+            aoClicarUsuario={irParaMeusDados}
+          />
         )
-      }
-
-      if (tela === 'minhas-avaliacoes-medico') {
-        return (
-          <>
-            <TelaMinhasAvaliacoesMedico
-              usuario={autenticacao.usuario}
-              aoSair={aoSair}
-              atalhos={atalhos}
-            />
-            <Notificacoes lista={lista} remover={remover} />
-          </>
+      } else if (tela === 'minhas-avaliacoes-medico') {
+        conteudo = (
+          <TelaMinhasAvaliacoesMedico
+            usuario={autenticacao.usuario}
+            aoSair={aoSair}
+            atalhos={atalhos}
+          />
         )
-      }
-
-      return (
-        <>
+      } else {
+        conteudo = (
           <TelaMedico
             usuario={autenticacao.usuario}
             aoSair={aoSair}
             atalhos={atalhos}
             aoClicarUsuario={irParaMeusDados}
           />
-          <Notificacoes lista={lista} remover={remover} />
-        </>
-      )
-    }
-
-    return (
-      <>
+        )
+      }
+    } else {
+      conteudo = (
         <TelaAdmin
           usuario={autenticacao.usuario}
           aoSair={aoSair}
           atalhos={atalhos}
           aoClicarUsuario={irParaMeusDados}
         />
+      )
+    }
+
+    return (
+      <>
+        {conteudo}
         <Notificacoes lista={lista} remover={remover} />
       </>
     )

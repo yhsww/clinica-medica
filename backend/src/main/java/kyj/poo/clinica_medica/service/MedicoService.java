@@ -226,32 +226,6 @@ public class MedicoService {
         return medicoRepository.findByPlanosAceitosContaining(plano);
     }
 
-    public double calcularMediaAvaliacoes(Medico medico) {
-        if (medico == null) {
-            throw new IllegalArgumentException("O médico é obrigatório.");
-        }
-
-        List<Avaliacao> avaliacoes = avaliacaoRepository
-            .findAll()
-            .stream()
-            .filter(
-                avaliacao ->
-                    avaliacao.getMedico() != null &&
-                    avaliacao.getMedico().equals(medico)
-            )
-            .toList();
-
-        if (avaliacoes.isEmpty()) {
-            return 0.0;
-        }
-
-        return avaliacoes
-            .stream()
-            .mapToInt(Avaliacao::getEstrelas)
-            .average()
-            .orElse(0.0);
-    }
-
     public List<Avaliacao> listarAvaliacoesRecentes(Medico medico, int limite) {
         if (medico == null) {
             throw new IllegalArgumentException("O médico é obrigatório.");

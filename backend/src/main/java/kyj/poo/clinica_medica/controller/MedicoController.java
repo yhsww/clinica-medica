@@ -12,6 +12,7 @@ import kyj.poo.clinica_medica.model.Paciente;
 import kyj.poo.clinica_medica.model.Papel;
 import kyj.poo.clinica_medica.model.Plano;
 import kyj.poo.clinica_medica.security.UsuarioAutenticado;
+import kyj.poo.clinica_medica.service.EstatisticaService;
 import kyj.poo.clinica_medica.service.MedicoService;
 import kyj.poo.clinica_medica.service.PacienteService;
 import org.springframework.http.ResponseEntity;
@@ -34,13 +35,16 @@ public class MedicoController {
 
     private final MedicoService medicoService;
     private final PacienteService pacienteService;
+    private final EstatisticaService estatisticaService;
 
     public MedicoController(
         MedicoService medicoService,
-        PacienteService pacienteService
+        PacienteService pacienteService,
+        EstatisticaService estatisticaService
     ) {
         this.medicoService = medicoService;
         this.pacienteService = pacienteService;
+        this.estatisticaService = estatisticaService;
     }
 
     /**
@@ -140,7 +144,7 @@ public class MedicoController {
                 : null,
             medico.getValorConsultaParticular(),
             medico.getPlanosAceitos().stream().map(Plano::getNome).toList(),
-            medicoService.calcularMediaAvaliacoes(medico),
+            estatisticaService.calcularMediaDoMedico(medico),
             medicoService
                 .listarAvaliacoesRecentes(medico, LIMITE_AVALIACOES_RECENTES)
                 .stream()

@@ -44,6 +44,6 @@ public abstract class Usuario {
 
     @Override
     public int hashCode() {
-        return getClass().hashCode();
+        return getId() != null ? getId().hashCode() : 0;
     }
 }
