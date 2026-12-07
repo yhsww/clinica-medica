@@ -4,6 +4,7 @@ import {
   obterMeusDadosMedico,
   type MedicoMeDTO,
 } from "../api";
+import { useOpcoesApi } from "../hooks/useOpcoesApi";
 import Topo from "../components/topo";
 import FormularioPerfil from "../components/FormularioPerfil";
 
@@ -34,6 +35,8 @@ export default function TelaMeusDadosMedico({
         definirMensagem({ texto: "Erro ao carregar seus dados.", tipo: "erro" })
       );
   }, []);
+
+  const especialidades = useOpcoesApi("/especialidades");
 
   async function aoSalvar() {
     if (!dados) return;
@@ -91,8 +94,9 @@ export default function TelaMeusDadosMedico({
     },
     {
       rotulo: "Especialidade",
-      tipo: "text" as const,
+      tipo: "select" as const,
       valor: dados.especialidade ?? "",
+      opcoes: especialidades,
       aoMudar: (v: string) =>
         definirDados({ ...dados, especialidade: v }),
       obrigatorio: true,
