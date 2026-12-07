@@ -12,12 +12,14 @@ type PropriedadesTelaMinhasNotificacoes = {
   usuario: { papel: string };
   aoSair: () => void;
   atalhos: { rotulo: string; aoClicar: () => void }[];
+  aoClicarUsuario?: () => void;
 };
 
 export default function TelaMinhasNotificacoes({
   usuario,
   aoSair,
   atalhos,
+  aoClicarUsuario,
 }: PropriedadesTelaMinhasNotificacoes) {
   const [notificacoesServidor, definirNotificacoesServidor] = useState<
     NotificacaoDto[]
@@ -52,7 +54,7 @@ export default function TelaMinhasNotificacoes({
       await marcarNotificacaoComoLida(id);
       await carregar();
     } catch {
-      // eslint-disable-next-line no-empty
+      // falha ao marcar como lida; não bloqueia a tela
     }
   }
 
@@ -62,6 +64,7 @@ export default function TelaMinhasNotificacoes({
         usuario={usuario as never}
         aoSair={aoSair}
         atalhos={atalhos}
+        aoClicarUsuario={aoClicarUsuario}
       />
       <main className="pagina">
         <h1>Notificações</h1>

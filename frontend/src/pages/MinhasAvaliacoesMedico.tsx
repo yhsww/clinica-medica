@@ -6,12 +6,14 @@ type PropriedadesTelaMinhasAvaliacoesMedico = {
   usuario: { papel: string; id: number };
   aoSair: () => void;
   atalhos: { rotulo: string; aoClicar: () => void }[];
+  aoClicarUsuario?: () => void;
 };
 
 export default function TelaMinhasAvaliacoesMedico({
   usuario,
   aoSair,
   atalhos,
+  aoClicarUsuario,
 }: PropriedadesTelaMinhasAvaliacoesMedico) {
   const [avaliacoes, definirAvaliacoes] = useState<AvaliacaoDTO[]>([]);
   const [carregando, definirCarregando] = useState(true);
@@ -46,7 +48,12 @@ export default function TelaMinhasAvaliacoesMedico({
 
   return (
     <>
-      <Topo usuario={usuario as never} aoSair={aoSair} atalhos={atalhos} />
+      <Topo
+        usuario={usuario as never}
+        aoSair={aoSair}
+        atalhos={atalhos}
+        aoClicarUsuario={aoClicarUsuario}
+      />
       <main className="pagina">
         <h1>Minhas avaliações</h1>
 

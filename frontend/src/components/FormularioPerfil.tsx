@@ -3,7 +3,7 @@ type CampoConfig = {
   tipo?: "text" | "email" | "number" | "select";
   valor: string | number;
   opcoes?: string[];
-  aoMudar: (valor: string | number) => void;
+  aoMudar: (valor: string) => void;
   obrigatorio?: boolean;
   placeholder?: string;
 };

@@ -12,6 +12,7 @@ type PropriedadesTelaAdmin = {
     usuario: Usuario;
     aoSair: () => void;
     atalhos: { rotulo: string; aoClicar: () => void }[];
+    aoClicarUsuario?: () => void;
 };
 
 type Aba =
@@ -31,14 +32,19 @@ const ABAS: { id: Aba; rotulo: string }[] = [
     { id: "relatorios", rotulo: "Relatórios" },
 ];
 
-export default function TelaAdmin({ usuario, aoSair, atalhos }: PropriedadesTelaAdmin) {
+export default function TelaAdmin({ usuario, aoSair, atalhos, aoClicarUsuario }: PropriedadesTelaAdmin) {
     const [abaAtiva, definirAbaAtiva] = useState<Aba>("medicos");
     const [contadorAlteracoesConsultas, definirContadorAlteracoesConsultas] =
         useState(0);
 
     return (
         <>
-            <Topo usuario={usuario} aoSair={aoSair} atalhos={atalhos} />
+            <Topo
+                usuario={usuario}
+                aoSair={aoSair}
+                atalhos={atalhos}
+                aoClicarUsuario={aoClicarUsuario}
+            />
 
             <main className="pagina">
                 <h1>Painel da administração</h1>

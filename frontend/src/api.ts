@@ -195,14 +195,6 @@ export async function requisicaoApi(
   return resposta;
 }
 
-export async function obtterAvaliacaoRaw(
-  consultaId: number,
-): Promise<AvaliacaoDTO> {
-  const res = await requisicaoApi(`/avaliacoes/consulta/${consultaId}`);
-  if (!res.ok) throw new Error("Erro ao obter avaliação");
-  return res.json() as unknown as AvaliacaoDTO;
-}
-
 export async function obtterAvaliacoesMedico(
   medicoId: number,
 ): Promise<AvaliacaoDTO[]> {

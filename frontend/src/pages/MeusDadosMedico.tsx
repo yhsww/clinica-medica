@@ -11,12 +11,14 @@ type PropriedadesTelaMeusDadosMedico = {
   usuario: { papel: string };
   aoSair: () => void;
   atalhos: { rotulo: string; aoClicar: () => void }[];
+  aoClicarUsuario?: () => void;
 };
 
 export default function TelaMeusDadosMedico({
   usuario,
   aoSair,
   atalhos,
+  aoClicarUsuario,
 }: PropriedadesTelaMeusDadosMedico) {
   const [dados, definirDados] = useState<MedicoMeDTO | null>(null);
   const [salvando, definirSalvando] = useState(false);
@@ -56,7 +58,12 @@ export default function TelaMeusDadosMedico({
   if (!dados) {
     return (
       <>
-        <Topo usuario={usuario as never} aoSair={aoSair} atalhos={atalhos} />
+        <Topo
+          usuario={usuario as never}
+          aoSair={aoSair}
+          atalhos={atalhos}
+          aoClicarUsuario={aoClicarUsuario}
+        />
         <main className="pagina">
           <h1>Meus dados</h1>
           <p>Carregando...</p>
@@ -118,7 +125,12 @@ export default function TelaMeusDadosMedico({
 
   return (
     <>
-      <Topo usuario={usuario as never} aoSair={aoSair} atalhos={atalhos} />
+      <Topo
+        usuario={usuario as never}
+        aoSair={aoSair}
+        atalhos={atalhos}
+        aoClicarUsuario={aoClicarUsuario}
+      />
       <main className="pagina">
         <FormularioPerfil
           campos={campos}

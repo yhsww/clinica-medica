@@ -66,7 +66,7 @@ export function ProvedorNotificacoes({
         return [...atual.filter((n) => idsLocais.has(n.id)), ...vindasDoServidor];
       });
     } catch {
-      // eslint-disable-next-line no-empty
+      // falha ao buscar notificações do servidor; mantém apenas as locais
     }
   }, []);
 
@@ -77,7 +77,7 @@ export function ProvedorNotificacoes({
         try {
           await marcarNotificacaoComoLida(alvo.backendId);
         } catch {
-          // eslint-disable-next-line no-empty
+          // falha ao marcar como lida no servidor; remove da lista local mesmo assim
         }
       }
       definirLista((atual) => atual.filter((n) => n.id !== id));
@@ -92,7 +92,7 @@ export function ProvedorNotificacoes({
   );
 }
 
-// eslint-disable-next-line react-refresh/only-export-components, react-hooks/rules-of-hooks
+// eslint-disable-next-line react-refresh/only-export-components
 export function usarNotificacoes() {
   const contexto = useContext(Contexto);
   if (!contexto) {

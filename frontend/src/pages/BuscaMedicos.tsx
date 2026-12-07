@@ -6,12 +6,14 @@ type PropriedadesTelaBuscaMedicos = {
   usuario: { papel: string };
   aoSair: () => void;
   atalhos: { rotulo: string; aoClicar: () => void }[];
+  aoClicarUsuario?: () => void;
 };
 
 export default function TelaBuscaMedicos({
   usuario,
   aoSair,
   atalhos,
+  aoClicarUsuario,
 }: PropriedadesTelaBuscaMedicos) {
   const [medicos, definirMedicos] = useState<MedicoBuscaDTO[]>([]);
   const [carregando, definirCarregando] = useState(false);
@@ -46,6 +48,7 @@ export default function TelaBuscaMedicos({
         usuario={usuario as never}
         aoSair={aoSair}
         atalhos={atalhos}
+        aoClicarUsuario={aoClicarUsuario}
       />
 
       <main className="pagina">

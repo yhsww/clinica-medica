@@ -13,12 +13,14 @@ type PropriedadesTelaProntuarioMedico = {
   usuario: { papel: string };
   aoSair: () => void;
   atalhos: { rotulo: string; aoClicar: () => void }[];
+  aoClicarUsuario?: () => void;
 };
 
 export default function TelaProntuarioMedico({
   usuario,
   aoSair,
   atalhos,
+  aoClicarUsuario,
 }: PropriedadesTelaProntuarioMedico) {
   const [prontuarios, definirProntuarios] = useState<ProntuarioDTO[]>([]);
   const [consultas, definirConsultas] = useState<ConsultaDTO[]>([]);
@@ -59,7 +61,7 @@ export default function TelaProntuarioMedico({
           const prontuario = await buscarProntuarioPorConsulta(consulta.id!);
           pronts.push(prontuario);
         } catch {
-          // eslint-disable-next-line no-empty
+          // prontuário indisponível; segue para o próximo
         }
       }
       definirProntuarios(pronts);
@@ -110,7 +112,12 @@ export default function TelaProntuarioMedico({
 
   return (
     <>
-      <Topo usuario={usuario as never} aoSair={aoSair} atalhos={atalhos} />
+      <Topo
+        usuario={usuario as never}
+        aoSair={aoSair}
+        atalhos={atalhos}
+        aoClicarUsuario={aoClicarUsuario}
+      />
       <main className="pagina">
         <h1>Prontuários</h1>
 

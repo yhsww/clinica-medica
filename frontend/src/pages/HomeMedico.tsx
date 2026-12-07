@@ -9,12 +9,14 @@ type PropriedadesTelaMedico = {
     usuario: Usuario;
     aoSair: () => void;
     atalhos: { rotulo: string; aoClicar: () => void }[];
+    aoClicarUsuario?: () => void;
 };
 
 export default function TelaMedico({
                                        usuario,
                                        aoSair,
                                        atalhos,
+                                       aoClicarUsuario,
                                    }: PropriedadesTelaMedico) {
     const [listaEspera, definirListaEspera] = useState<ListaEsperaDTO[]>([]);
     const [carregando, definirCarregando] = useState(true);
@@ -41,6 +43,7 @@ export default function TelaMedico({
                 usuario={usuario}
                 aoSair={aoSair}
                 atalhos={atalhos}
+                aoClicarUsuario={aoClicarUsuario}
             />
 
             <main className="pagina">

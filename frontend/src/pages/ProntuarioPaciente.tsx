@@ -6,12 +6,14 @@ type PropriedadesTelaProntuarioPaciente = {
   usuario: { papel: string };
   aoSair: () => void;
   atalhos: { rotulo: string; aoClicar: () => void }[];
+  aoClicarUsuario?: () => void;
 };
 
 export default function TelaProntuarioPaciente({
   usuario,
   aoSair,
   atalhos,
+  aoClicarUsuario,
 }: PropriedadesTelaProntuarioPaciente) {
   const [prontuarios, definirProntuarios] = useState<ProntuarioDTO[]>([]);
   const [carregando, definirCarregando] = useState(true);
@@ -29,6 +31,7 @@ export default function TelaProntuarioPaciente({
         usuario={usuario as never}
         aoSair={aoSair}
         atalhos={atalhos}
+        aoClicarUsuario={aoClicarUsuario}
       />
       <main className="pagina">
         <h1>Meus prontuários</h1>
