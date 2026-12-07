@@ -267,3 +267,71 @@
     border-radius: 999px;
     background: var(--amarelo);
 }
+
+.selos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.selo--plano {
+    background: var(--verde);
+}
+
+.selo--particular {
+    background: var(--lilas);
+}
+
+.grupo-planos {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.grupo-planos legend {
+    margin-bottom: 8px;
+    padding: 0;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.grupo-planos__dica {
+    margin: 8px 0 0;
+    font-size: 0.85rem;
+    opacity: 0.7;
+}
+
+.opcoes-plano {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.caixa-plano {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border: 2px solid var(--campo);
+    border-radius: 999px;
+    background: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.caixa-plano:has(input:checked) {
+    border-color: var(--indigo);
+    background: var(--verde);
+}
+
+.caixa-plano input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    accent-color: var(--indigo);
+    appearance: auto;
+}

@@ -47,10 +47,7 @@ public class MedicoController {
         this.estatisticaService = estatisticaService;
     }
 
-    /**
-     * Pesquisa por nome e/ou especialidade (§4). Paciente com plano de saúde
-     * vê apenas os médicos que atendem o plano dele.
-     */
+
     @GetMapping
     public ResponseEntity<List<MedicoDTO>> listar(
         @RequestParam(required = false) String nome,
@@ -86,7 +83,7 @@ public class MedicoController {
         );
     }
 
-    /** O médico altera apenas os próprios dados; o e-mail (login) não muda. */
+
     @PutMapping("/me")
     public ResponseEntity<MedicoDTO> atualizarMeusDados(
         @Valid @RequestBody MedicoRequest request,

@@ -10,6 +10,7 @@ type Medico = {
   email: string;
   especialidade: string | null;
   valorConsultaParticular: number | null;
+  planosAceitos: string[];
 };
 
 type FormularioMedico = {
@@ -18,6 +19,7 @@ type FormularioMedico = {
   email: string;
   especialidade: string;
   valorConsultaParticular: string;
+  planosAceitos: string[];
 };
 
 const formularioMedicoVazio: FormularioMedico = {
@@ -26,10 +28,12 @@ const formularioMedicoVazio: FormularioMedico = {
   email: "",
   especialidade: "",
   valorConsultaParticular: "",
+  planosAceitos: [],
 };
 
 export default function AdminMedicos() {
   const especialidades = useOpcoesApi("/especialidades");
+  const planosDeSaude = useOpcoesApi("/planos");
   const [medicos, definirMedicos] = useState<Medico[]>([]);
   const [carregando, definirCarregando] = useState(true);
   const [erro, definirErro] = useState<string | null>(null);
@@ -75,6 +79,7 @@ export default function AdminMedicos() {
         valorConsultaParticular: Number(
             formularioMedico.valorConsultaParticular,
         ),
+        planosAceitos: formularioMedico.planosAceitos,
       }),
     });
 
@@ -85,6 +90,17 @@ export default function AdminMedicos() {
 
     definirFormularioMedico(formularioMedicoVazio);
     await carregarMedicos();
+  }
+
+  function alternarPlano(plano: string) {
+    const jaMarcado = formularioMedico.planosAceitos.includes(plano);
+
+    definirFormularioMedico({
+      ...formularioMedico,
+      planosAceitos: jaMarcado
+          ? formularioMedico.planosAceitos.filter((item) => item !== plano)
+          : [...formularioMedico.planosAceitos, plano],
+    });
   }
 
   async function excluirMedico(id: number) {
@@ -194,6 +210,29 @@ export default function AdminMedicos() {
                       }
                   />
                 </div>
+
+                <fieldset className="grupo-planos">
+                  <legend>Planos aceitos</legend>
+                  {planosDeSaude.length === 0 ? (
+                      <p className="secao__apoio">Nenhum plano disponível.</p>
+                  ) : (
+                      <div className="opcoes-plano">
+                        {planosDeSaude.map((plano) => (
+                            <label key={plano} className="caixa-plano">
+                              <input
+                                  type="checkbox"
+                                  checked={formularioMedico.planosAceitos.includes(plano)}
+                                  onChange={() => alternarPlano(plano)}
+                              />
+                              {plano}
+                            </label>
+                        ))}
+                      </div>
+                  )}
+                  <p className="grupo-planos__dica">
+                    Sem nenhum plano marcado, o médico atende só particular.
+                  </p>
+                </fieldset>
               </div>
 
               <div className="painel-form__acoes">
@@ -224,6 +263,7 @@ export default function AdminMedicos() {
                   <th>E-mail</th>
                   <th>Especialidade</th>
                   <th>Consulta particular</th>
+                  <th>Planos aceitos</th>
                   <th>Ações</th>
                 </tr>
                 </thead>
@@ -241,6 +281,21 @@ export default function AdminMedicos() {
                             : "-"}
                       </td>
                       <td>
+                        <div className="selos">
+                          {(medico.planosAceitos ?? []).length > 0 ? (
+                              medico.planosAceitos.map((plano) => (
+                                  <span key={plano} className="selo selo--plano">
+                            {plano}
+                          </span>
+                              ))
+                          ) : (
+                              <span className="selo selo--particular">
+                          Só particular
+                        </span>
+                          )}
+                        </div>
+                      </td>
+                      <td>
                         <div className="acoes-tabela">
                           <button
                               className="botao botao--mini botao--contorno"
@@ -256,6 +311,7 @@ export default function AdminMedicos() {
                                             : (especialidades[0] ?? ""),
                                     valorConsultaParticular:
                                         medico.valorConsultaParticular?.toString() ?? "",
+                                    planosAceitos: medico.planosAceitos ?? [],
                                   })
                               }
                           >
