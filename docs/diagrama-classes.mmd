@@ -1,0 +1,183 @@
+%% Diagrama de classes do pacote model (backend/src/main/java/kyj/poo/clinica_medica/model)
+%% Para regenerar a imagem, a partir da raiz do repositório:
+%%   npx -y @mermaid-js/mermaid-cli -i docs/diagrama-classes.mmd -o docs/diagrama-classes.png -b white -s 2
+classDiagram
+direction TB
+
+class Usuario {
+  <<abstract>>
+  -Long id
+  -String nome
+  -String email
+  +equals(Object) boolean
+  +hashCode() int
+}
+class Paciente {
+  -Integer idade
+  -Plano planoSaude
+  -List~Consulta~ consultas
+  +possuiPlanoDeSaude() boolean
+}
+class Medico {
+  -Especialidade especialidade
+  -BigDecimal valorConsultaParticular
+  -List~Plano~ planosAceitos
+  -List~Avaliacao~ avaliacoes
+  +adicionarPlanoAceito(Plano) void
+  +removerPlanoAceito(Plano) void
+  +aceitaPlano(Plano) boolean
+}
+class Credencial {
+  -Long id
+  -Usuario usuario
+  -String senha
+  -Papel papel
+  -boolean ativo
+}
+class Papel {
+  <<enumeration>>
+  PACIENTE
+  MEDICO
+  ADMIN
+}
+class Plano {
+  -Long id
+  -String nome
+  +equals(Object) boolean
+  +hashCode() int
+}
+class PlanoNome {
+  <<enumeration>>
+  SUS
+  PARTICULAR
+  -String nome
+  +fromNome(String)$ Optional~PlanoNome~
+  +fromJson(String)$ PlanoNome
+}
+
+class Especialidade {
+  <<abstract>>
+  -Long id
+  -String nome
+  +getLimiteConsultasPorDia()* int
+  +calcularValorConsulta(BigDecimal)* BigDecimal
+}
+class Pediatria {
+  +getLimiteConsultasPorDia() int
+  +calcularValorConsulta(BigDecimal) BigDecimal
+}
+class Cardiologia {
+  +getLimiteConsultasPorDia() int
+  +calcularValorConsulta(BigDecimal) BigDecimal
+}
+class Dermatologia {
+  +getLimiteConsultasPorDia() int
+  +calcularValorConsulta(BigDecimal) BigDecimal
+}
+class ClinicoGeral {
+  +getLimiteConsultasPorDia() int
+  +calcularValorConsulta(BigDecimal) BigDecimal
+}
+class EspecialidadeNome {
+  <<enumeration>>
+  CARDIOLOGIA
+  CLINICO_GERAL
+  DERMATOLOGIA
+  PEDIATRIA
+  -String nome
+  +fromNome(String)$ Optional~EspecialidadeNome~
+  +fromJson(String)$ EspecialidadeNome
+}
+
+class Consulta {
+  -Long id
+  -Medico medico
+  -Paciente paciente
+  -LocalDateTime dataHora
+  -EstadoDaConsulta estado
+  -BigDecimal valorCobrado
+}
+class EstadoDaConsulta {
+  <<enumeration>>
+  AGENDADA
+  CANCELADA
+  REALIZADA
+}
+class Conta {
+  -Long id
+  -Consulta consulta
+  -BigDecimal valor
+  -boolean paga
+}
+class Prontuario {
+  -Long id
+  -Consulta consulta
+  -String sintomas
+  -String diagnostico
+  -String tratamento
+  -String medicamentos
+  -String exames
+  -String observacoes
+}
+class Avaliacao {
+  -Long id
+  -Medico medico
+  -Paciente paciente
+  -Consulta consulta
+  -Integer estrelas
+  -String comentario
+  -LocalDateTime dataHora
+}
+class ListaDeEspera {
+  -Long id
+  -Medico medico
+  -Paciente paciente
+  -LocalDateTime dataHora
+  -Integer posicao
+}
+class Notificacao {
+  -Long id
+  -Paciente paciente
+  -String mensagem
+  -LocalDateTime dataHora
+  -boolean lida
+}
+
+%% Herança (JPA @Inheritance JOINED)
+Usuario <|-- Paciente
+Usuario <|-- Medico
+Especialidade <|-- Pediatria
+Especialidade <|-- Cardiologia
+Especialidade <|-- Dermatologia
+Especialidade <|-- ClinicoGeral
+
+%% Autenticação
+Credencial "0..1" --> "1" Usuario : autentica
+Credencial ..> Papel
+
+%% Planos e especialidades
+Paciente "0..*" --> "0..1" Plano : planoSaude
+Medico "0..*" --> "0..*" Plano : planosAceitos
+Medico "0..*" --> "1" Especialidade : especialidade
+PlanoNome ..> Plano : nomes válidos
+EspecialidadeNome ..> Especialidade : nomes válidos
+
+%% Consultas e o que depende delas
+Paciente "1" <-- "0..*" Consulta : marcada por
+Medico "1" <-- "0..*" Consulta : atendida por
+Consulta ..> EstadoDaConsulta
+Conta "0..1" --> "1" Consulta : cobra
+Prontuario "0..1" --> "1" Consulta : registra
+Avaliacao "0..1" --> "1" Consulta : avalia
+Medico "1" <-- "0..*" Avaliacao : avaliações
+Avaliacao "0..*" --> "1" Paciente : autor
+
+%% Fila e avisos
+ListaDeEspera "0..*" --> "1" Medico
+ListaDeEspera "0..*" --> "1" Paciente
+Notificacao "0..*" --> "1" Paciente : destinada a
+
+note for Pediatria "limite: 2 consultas/dia"
+note for Cardiologia "valor = base x 1,20; limite: 3/dia"
+note for Especialidade "Dermatologia e Clínico Geral: valor base; limite: 3/dia"
+note for Avaliacao "1 a 5 estrelas; só para consulta REALIZADA"
