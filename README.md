@@ -4,10 +4,12 @@ Consulte o [guia de como executar o projeto](docs/como-executar.md).
 
 - Baixar bun ou node
 
-# Precisamos...
-backend pronto 
+## Status
 
-frontend pronto
+Projeto finalizado: backend e frontend concluídos.
+
+## Funcionalidades
+
 
 - [x] prontuário: o médico registrar o prontuário e ver o histórico do paciente; o paciente ver o próprio prontuário 
 - [x] notificações: o paciente ver as notificações e a posição dele na lista de espera 
